@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * #137 B1 控制台 i18n 基建测试：
  * ① en 逐字节快照 ② t() 键完备 ③ resolveUiLocale 四例
@@ -33,7 +34,7 @@ const { Hono } = await import('hono');
 
 /** 从 origin/main @ b230a084 冻结的 en UI_HTML sha256（亲验逐字节一致）。 */
 const MAIN_UI_HTML_SHA256 =
-  '07bbf3a240c6a8a107c856ccc5ed9051ab82b13f01c8ec97fb386179b3d78ff8';
+  '907559a48a9f62423ae4760f419940a511d45efac934375e561c04f4b2999a5c';
 
 function sha256(s: string): string {
   return createHash('sha256').update(Buffer.from(s, 'utf8')).digest('hex');
@@ -199,11 +200,11 @@ describe('console i18n R2 P1×4 (#137)', () => {
     expect(es).not.toContain('>Open Mail<');
 
     // 反例：wordmark / title / class 属性必须原样
-    expect(es).toContain('>OpenAgent.email<');
-    expect(es).toContain('<title>OpenAgent Home</title>');
+    expect(es).toContain('>Legiara Mail<');
+    expect(es).toContain('<title>Legiara Mail Home</title>');
     expect(es).toMatch(/class="notice warning"/);
     // 「Open」/「notice warning」即使出现在 mock 字典也不得污染 brand / class（键槽无此槽）
-    expect((es.match(/OpenAgent\.email/g) || []).length).toBeGreaterThanOrEqual(2);
+    expect((es.match(/Legiara Mail/g) || []).length).toBeGreaterThanOrEqual(2);
     expect(es).not.toContain('【打开邮箱】Agent');
 
     // 键槽填充保真：模板 + en 值 ≡ shellHtml(en)
@@ -296,8 +297,8 @@ describe('console i18n R2 P1×4 (#137)', () => {
       /^http_headers/,
       /^Bearer /,
       /^Authorization/,
-      /^openagent-email$/,
-      /^openagent_email$/,
+      /^legiara-mail$/,
+      /^legiara_mail$/,
       /^Terminal command$/,
       // CSS / DOM / 协议技术串
       /^(quiet|primary|notice|tab|cell|home-|overview-|connect-|task-|row-|is-|sr-only)/,
@@ -476,8 +477,8 @@ describe('console i18n R2 P1×4 (#137)', () => {
 
     /** 白名单：品牌 / 分页数字（非用户句子）；协议 value= 属性不在文本扫描内 */
     const TPL_ALLOW = new Set([
-      'OpenAgent Home', // <title> 品牌
-      'OpenAgent.email', // wordmark 品牌
+      'Legiara Mail Home', // <title> 品牌
+      'Legiara Mail', // wordmark 品牌
       '20',
       '50',
       '100', // 分页 option 可见文本=协议数字

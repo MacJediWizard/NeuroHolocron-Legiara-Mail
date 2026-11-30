@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from './args.ts';
@@ -18,7 +19,7 @@ Usage:
   npx -y @openagentemail/setup demo --yes --json [--teardown]
 
 Options:
-  --api-url <url>       openagent.email API base URL
+  --api-url <url>       Legiara Mail API base URL
   --token <token>       identity token or admin key (never printed or saved in state)
   --clients <ids>       comma-separated client ids, or "none"
   --name <name>         display name when an admin key creates a scoped identity

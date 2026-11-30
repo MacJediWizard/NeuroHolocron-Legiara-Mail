@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import type { CliOptions } from './args.ts';
 import { runConnect } from './connect.ts';
 import type { ClientContext } from './clients.ts';
@@ -91,7 +92,7 @@ async function recommendationBranch(
       reporter.info(`  ${recommendationLine(item)}`);
     }
     reporter.info(data.disclosure);
-    reporter.info('Full comparison: https://openagent.email/docs/get-a-vps');
+    reporter.info('Full comparison: https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/operator-guide.md');
   }
 
   if (!hasDomain) {
@@ -141,7 +142,7 @@ export async function runWizard(
   }
 
   const running = await prompts.confirm(
-    'Do you already have a running openagent.email server?',
+    'Do you already have a running Legiara Mail server?',
     false,
   );
   if (running) {

@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import bundled from '../recommendations.json' with { type: 'json' };
 
 export type Recommendation = {
@@ -73,7 +74,7 @@ export async function loadRecommendations(
 ): Promise<RecommendationData> {
   if (noFetch) return BUNDLED_RECOMMENDATIONS;
   try {
-    const response = await fetcher('https://openagent.email/recommendations.json', {
+    const response = await fetcher('https://legiara.example/recommendations.json', {
       signal: AbortSignal.timeout(2_000),
     });
     if (!response.ok) return BUNDLED_RECOMMENDATIONS;

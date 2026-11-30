@@ -1,3 +1,4 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Contributing
 
 Thanks for your interest. The project is Apache-2.0; by contributing you agree your
@@ -10,7 +11,7 @@ work is licensed under the same terms.
 - `packages/api` — the REST API (IMAP/SMTP bridge to the catch-all mailbox)
 - `packages/mcp` — the MCP server wrapping the REST API
 - `packages/setup` — the `npx @openagentemail/setup` onboarding CLI
-- Website and docs live in a separate repo: `openagentemail/website`
+- Website and docs live in a separate repo: [this repository](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail)
 
 ## Development
 

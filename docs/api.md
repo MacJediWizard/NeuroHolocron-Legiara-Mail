@@ -1,8 +1,9 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # REST API reference
 
-**Moved:** this document now lives at https://openagent.email/docs/reference/api/
+**Moved:** this document now lives at https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/api.md
 
-The website docs are canonical — edit them in the [website repo](https://github.com/openagentemail/website) (`src/content/docs/docs/`).
+The website docs are canonical — edit them in the [website repo](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail) (`src/content/docs/docs/`).
 
 ## OAuth Authorization Server（P3，本仓增量）
 

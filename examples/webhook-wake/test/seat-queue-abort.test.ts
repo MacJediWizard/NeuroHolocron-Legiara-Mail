@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { SEAT_QUEUE_ABORTED, SeatSerializer } from '../src/serialize.ts';
 import { mailBody, postHook, startReceiver, testConfig } from './helpers.ts';
@@ -94,7 +95,7 @@ describe('seat-queue vs request_timeout (#229)', () => {
     const body1 = mailBody({ id: 'evt_aaaaaaa1-2222-3333-4444-555555555555' });
     const body2 = mailBody({
       id: 'evt_bbbbbbb2-2222-3333-4444-555555555555',
-      data: { address: 'alice@openagent.email', messageId: '456' },
+      data: { address: 'alice@legiara.example', messageId: '456' },
     });
 
     const p1 = postHook(receiver, { body: body1 });
@@ -164,7 +165,7 @@ describe('seat-queue vs request_timeout (#229)', () => {
     const body1 = mailBody({ id: 'evt_ccccccc1-2222-3333-4444-555555555555' });
     const body2 = mailBody({
       id: 'evt_ddddddd2-2222-3333-4444-555555555555',
-      data: { address: 'alice@openagent.email', messageId: '789' },
+      data: { address: 'alice@legiara.example', messageId: '789' },
     });
 
     const p1 = postHook(receiver, { body: body1 });
@@ -218,7 +219,7 @@ describe('dedup.share waiter aggregate (#229 P1-1)', () => {
 
     const sharedBody = mailBody({
       id: 'evt_shared01-2222-3333-4444-555555555555',
-      data: { address: 'alice@openagent.email', messageId: 'shared-1' },
+      data: { address: 'alice@legiara.example', messageId: 'shared-1' },
     });
     // 首个同 key 请求先入队（将先 timeout）
     const pFirst = postHook(receiver, { body: sharedBody });
@@ -277,7 +278,7 @@ describe('dedup.share waiter aggregate (#229 P1-1)', () => {
 
     const sharedBody = mailBody({
       id: 'evt_shared02-2222-3333-4444-555555555555',
-      data: { address: 'alice@openagent.email', messageId: 'shared-2' },
+      data: { address: 'alice@legiara.example', messageId: 'shared-2' },
     });
     const pA = postHook(receiver, { body: sharedBody });
     const pB = postHook(receiver, { body: sharedBody });
@@ -333,7 +334,7 @@ describe('dedup.share waiter aggregate (#229 P1-1)', () => {
 
     const soloBody = mailBody({
       id: 'evt_solo0001-2222-3333-4444-555555555555',
-      data: { address: 'alice@openagent.email', messageId: 'solo-1' },
+      data: { address: 'alice@legiara.example', messageId: 'solo-1' },
     });
     const pSolo = postHook(receiver, { body: soloBody });
     const rSolo = await pSolo;

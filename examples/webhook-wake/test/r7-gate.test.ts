@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createServer } from 'node:http';
 import { maxHeaderSize } from 'node:http';
@@ -135,7 +136,7 @@ describe('R7 receiver alert coalescer clock', () => {
       },
     });
     receivers.push(receiver);
-    const mismatch = { data: { address: 'eve@openagent.email', messageId: '123' } };
+    const mismatch = { data: { address: 'eve@legiara.example', messageId: '123' } };
     expect((await postHook(receiver, { body: mailBody(mismatch), nowMs: now })).status).toBe(503);
     expect(alerts).toHaveLength(1);
     now = 1_000;

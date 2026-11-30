@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -42,7 +43,7 @@ function requiresIndependentInstanceSecrets(source: string): boolean {
 }
 
 test('#70 API-only Compose keeps the internal API and storage contracts project-scoped', () => {
-  expect(composeLines).toContain('name: openagentemail');
+  expect(composeLines).toContain('name: legiara-mail');
   expect(compose).not.toMatch(/^\s*container_name:/m);
   expect(composeLines).toContain('PORT: 3100');
   expect(composeLines).toContain('- "${API_BIND:-127.0.0.1}:${API_PORT:-3100}:3100"');

@@ -1,4 +1,5 @@
-# openagent.email API-only deployment for an existing external mail server.
+# Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
+# Legiara Mail API-only deployment for an existing external mail server.
 #
 # Use this when your mail provider already hosts your domain. It runs only the
 # API: IMAP reads one catch-all mailbox and SMTP sends through that provider.
@@ -13,7 +14,7 @@
 # v5.5.1 is also supported. This file does not depend on unverified
 # legacy v1-only interface details.
 
-name: openagentemail
+name: legiara-mail
 
 services:
   api:

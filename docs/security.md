@@ -1,8 +1,9 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Security guide
 
-**Moved:** this document now lives at https://openagent.email/docs/guides/security/
+**Moved:** this document now lives at https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/security.md
 
-The website docs are canonical — edit them in the [website repo](https://github.com/openagentemail/website) (`src/content/docs/docs/`).
+The website docs are canonical — edit them in the [website repo](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail) (`src/content/docs/docs/`).
 
 ## Operational caution: do not reuse a deleted identity's localpart
 
@@ -298,7 +299,7 @@ confirm with the user when the trigger was not from a verified internal message.
 
 ## UI Query-Token 登录与反向代理净化 (Issue #132)
 
-OpenAgentEmail 支持通过 `GET /ui?token=<admin-token>` 或深链 `GET /ui/tasks/123?token=...` 实现免密书签直达。为了防止长期有效的主凭据滞留在浏览器历史、Referer 头或反向代理日志中，系统采用了**服务端 302 净化 + 一次性交换码 + Provenance 审计**的三层纵深防御架构（Decision C）。
+Legiara Mail 支持通过 `GET /ui?token=<admin-token>` 或深链 `GET /ui/tasks/123?token=...` 实现免密书签直达。为了防止长期有效的主凭据滞留在浏览器历史、Referer 头或反向代理日志中，系统采用了**服务端 302 净化 + 一次性交换码 + Provenance 审计**的三层纵深防御架构（Decision C）。
 
 ### 架构与核心硬约束
 

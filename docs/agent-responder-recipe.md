@@ -1,20 +1,21 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Recipe: webhook → headless agent reply
 
 [Back to README](../README.md#examples-and-documentation)
 
-This is a **user-side recipe**, not a product feature. OpenAgent.email delivers a
+This is a **user-side recipe**, not a product feature. Legiara Mail delivers a
 signed `mail.received` webhook; **you** run a small receiver that wakes a headless
 agent (or calls an LLM from a Worker) and sends a reply. The product does **not**
 host an always-on LLM inbox responder for you.
 
 **The only long-running piece is your receiver.** The headless CLI may exit after
-each mail; the Worker is request-scoped. Nothing inside OpenAgent.email stays
+each mail; the Worker is request-scoped. Nothing inside Legiara Mail stays
 awake on your behalf beyond delivering the webhook.
 
 ## Three-link chain
 
 ```
-mail.received (OAE outbound webhook)
+mail.received (Legiara Mail outbound webhook)
         ↓  HTTPS POST + X-OAE-Signature
 your receiver (template A node, or B Cloudflare Worker)
         ↓  spawn CLI / call LLM
@@ -25,7 +26,7 @@ headless agent reads full mail + sends reply
 
 | Link | Who runs it | Always on? |
 | --- | --- | --- |
-| Outbound webhook | OpenAgent.email | delivery worker (yours is just a URL) |
+| Outbound webhook | Legiara Mail | delivery worker (yours is just a URL) |
 | Receiver | **you** | **yes — this is the only resident piece** |
 | Headless agent / LLM call | **you** | no (per event) |
 

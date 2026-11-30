@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * OAuth 同意页 / 授权交接页文案（#137 B2）。
  * 随会话 locale 归一（卡 §5 裁点 3 a 案）；不进控制台 I18N_EN 键集（oauth 服务端独立渲染）。
@@ -43,14 +44,14 @@ export type OAuthCopy = {
 };
 
 const EN: OAuthCopy = {
-  brandSuffix: 'OpenAgent.email',
+  brandSuffix: 'Legiara Mail',
   handoffTitle: 'Authorized',
   handoffH1: 'Authorized — returning to the client',
   handoffMuted: 'If you are not redirected automatically, use the link below.',
   handoffLink: 'Return to client',
   authorizeTitle: 'Authorize',
   authorizeH1: 'Authorize application',
-  wantsAccess: ' wants access to an OpenAgent identity via MCP.',
+  wantsAccess: ' wants access to an Legiara Mail identity via MCP.',
   wantsAccessAfter: '',
   metaClient: 'Client',
   metaClientIdHost: 'Client ID host',
@@ -81,14 +82,14 @@ const EN: OAuthCopy = {
 };
 
 const ES: OAuthCopy = {
-  brandSuffix: 'OpenAgent.email',
+  brandSuffix: 'Legiara Mail',
   handoffTitle: 'Autorizado',
   handoffH1: 'Autorizado — volviendo al cliente',
   handoffMuted: 'Si no se redirige automáticamente, use el enlace de abajo.',
   handoffLink: 'Volver al cliente',
   authorizeTitle: 'Autorizar',
   authorizeH1: 'Autorizar aplicación',
-  wantsAccess: ' quiere acceso a una identidad OpenAgent vía MCP.',
+  wantsAccess: ' quiere acceso a una identidad Legiara Mail vía MCP.',
   wantsAccessAfter: '',
   metaClient: 'Cliente',
   metaClientIdHost: 'Host del Client ID',
@@ -119,14 +120,14 @@ const ES: OAuthCopy = {
 };
 
 const JA: OAuthCopy = {
-  brandSuffix: 'OpenAgent.email',
+  brandSuffix: 'Legiara Mail',
   handoffTitle: '承認済み',
   handoffH1: '承認済み — クライアントへ戻ります',
   handoffMuted: '自動で移動しない場合は、下のリンクを使用してください。',
   handoffLink: 'クライアントに戻る',
   authorizeTitle: '承認',
   authorizeH1: 'アプリケーションを承認',
-  wantsAccess: ' が MCP 経由で OpenAgent アイデンティティへのアクセスを要求しています。',
+  wantsAccess: ' が MCP 経由で Legiara Mail アイデンティティへのアクセスを要求しています。',
   wantsAccessAfter: '',
   metaClient: 'クライアント',
   metaClientIdHost: 'Client ID ホスト',
@@ -157,14 +158,14 @@ const JA: OAuthCopy = {
 };
 
 const KO: OAuthCopy = {
-  brandSuffix: 'OpenAgent.email',
+  brandSuffix: 'Legiara Mail',
   handoffTitle: '승인됨',
   handoffH1: '승인됨 — 클라이언트로 돌아가는 중',
   handoffMuted: '자동으로 이동하지 않으면 아래 링크를 사용하세요.',
   handoffLink: '클라이언트로 돌아가기',
   authorizeTitle: '승인',
   authorizeH1: '애플리케이션 승인',
-  wantsAccess: ' 이(가) MCP를 통해 OpenAgent 아이덴티티 접근을 요청합니다.',
+  wantsAccess: ' 이(가) MCP를 통해 Legiara Mail 아이덴티티 접근을 요청합니다.',
   wantsAccessAfter: '',
   metaClient: '클라이언트',
   metaClientIdHost: 'Client ID 호스트',
@@ -196,14 +197,14 @@ const KO: OAuthCopy = {
 
 /** 既有 zh-CN 硬编码页语义保留；与控制台 zh-CN 术语对齐。 */
 const ZH_CN: OAuthCopy = {
-  brandSuffix: 'OpenAgent.email',
+  brandSuffix: 'Legiara Mail',
   handoffTitle: '已授权',
   handoffH1: '已授权，正在跳回客户端',
   handoffMuted: '若未自动跳转，请点击下方链接继续。',
   handoffLink: '返回客户端',
   authorizeTitle: '授权',
   authorizeH1: '授权应用',
-  wantsAccess: ' 希望通过 MCP 访问一个 OpenAgent 身份。',
+  wantsAccess: ' 希望通过 MCP 访问一个 Legiara Mail 身份。',
   wantsAccessAfter: '',
   metaClient: '客户端',
   metaClientIdHost: 'Client ID 主机',

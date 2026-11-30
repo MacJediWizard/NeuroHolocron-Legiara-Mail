@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * Long-lived IMAP watcher for server-side mail notifications.
  *
@@ -1077,7 +1078,7 @@ export function buildMailArrivalMessage(
   // serialization (F88). Conservative max topic length matches ntfy cap.
   const level = hasOtpOrLink ? 'urgent' : 'normal';
   const frameBase = {
-    title: 'openagent.email new mail',
+    title: 'Legiara Mail new mail',
     level: level as 'urgent' | 'normal',
     tags: ['email'],
   };
@@ -1390,7 +1391,7 @@ export async function processWatchedMessage(
         await publishWithRetry(
           () => dispatch.publish({
             target: 'user',
-            title: 'openagent.email new mail',
+            title: 'Legiara Mail new mail',
             message: body,
             level,
             tags: ['email'],

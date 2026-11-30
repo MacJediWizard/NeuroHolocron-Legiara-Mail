@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
   var configureDomainsGen = 0;
 
   async function enterConfigureDomains(options) {
@@ -38,7 +39,7 @@
     renderEmptyState(planState, {
       title: t('plan.title.selfHostedInstance'),
       purpose: t('plan.copy.thisDashboardDoesNotBillQuota'),
-      docsHref: 'https://openagent.email/docs/reference/api/',
+      docsHref: 'https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/api.md',
       docsLabel: t('plan.copy.readTheSelfHostedApiDocs')
     });
     planPanel.focus({ preventScroll: true });

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "openagent.email REST API — identities, inbox read, OTP extraction, wait-for-message, send.",
+  "description": "Legiara Mail REST API — identities, inbox read, OTP extraction, wait-for-message, send.",
   "scripts": {
     "dev": "bun run --watch src/main.ts",
     "start": "bun run src/main.ts",

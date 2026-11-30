@@ -1,4 +1,5 @@
-/** Framework-neutral, scoped-token REST client for OpenAgentEmail tasks. */
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
+/** Framework-neutral, scoped-token REST client for Legiara Mail tasks. */
 export type TaskState = 'submitted' | 'working' | 'input-required' | 'completed' | 'failed';
 export const TERMINAL_STATES = new Set<TaskState>(['completed', 'failed']);
 
@@ -47,14 +48,14 @@ export interface WaitResult {
 
 export class OaeHttpError extends Error {
   constructor(readonly status: number, readonly operation: string) {
-    super(`OpenAgentEmail ${operation} failed with HTTP ${status}`);
+    super(`Legiara Mail ${operation} failed with HTTP ${status}`);
   }
 }
 
 /** Transport failures intentionally carry no URL, headers, request body, or response body. */
 export class OaeRequestError extends Error {
   constructor(readonly kind: 'timeout' | 'aborted' | 'transport', readonly operation: string) {
-    super(`OpenAgentEmail ${operation} ${kind}`);
+    super(`Legiara Mail ${operation} ${kind}`);
   }
 }
 
@@ -81,11 +82,11 @@ export function scopedRequestHeaders(init: RequestInit | undefined, token: strin
 
 /** A real client may use HTTPS, or explicit loopback HTTP for local development only. */
 export function safeOaeBaseUrl(value: string): string {
-  let url: URL; try { url = new URL(value); } catch { throw new Error('OpenAgentEmail URL must be an absolute HTTPS or loopback HTTP URL'); }
+  let url: URL; try { url = new URL(value); } catch { throw new Error('Legiara Mail URL must be an absolute HTTPS or loopback HTTP URL'); }
   const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '::1' || url.hostname === '[::1]';
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) throw new Error('OpenAgentEmail participant tokens require HTTPS or loopback HTTP');
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) throw new Error('Legiara Mail participant tokens require HTTPS or loopback HTTP');
   // search/hash 的 truthy 检查放不过裸 `?`/`#`（URL 解析后是空串）；原始定界符也拒绝。
-  if (url.username || url.password || url.search !== '' || url.hash !== '' || /[?#]/.test(value)) throw new Error('OpenAgentEmail URL must not contain credentials, query, or fragment');
+  if (url.username || url.password || url.search !== '' || url.hash !== '' || /[?#]/.test(value)) throw new Error('Legiara Mail URL must not contain credentials, query, or fragment');
   return url.toString().replace(/\/$/, '');
 }
 
@@ -100,9 +101,9 @@ export class OaeClient {
   constructor(options: OaeClientOptions) {
     if (!options.token || /[\r\n]/.test(options.token)) throw new Error('A participant-scoped token is required');
     const timeoutMs = options.timeoutMs ?? 10_000;
-    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 120_000) throw new Error('OpenAgentEmail timeout must be a finite positive millisecond value');
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 120_000) throw new Error('Legiara Mail timeout must be a finite positive millisecond value');
     const terminalWaitTimeoutMs = options.terminalWaitTimeoutMs ?? 610_000;
-    if (!Number.isFinite(terminalWaitTimeoutMs) || terminalWaitTimeoutMs <= 0 || terminalWaitTimeoutMs > 900_000) throw new Error('OpenAgentEmail terminal wait timeout must be a finite positive millisecond value up to 900000');
+    if (!Number.isFinite(terminalWaitTimeoutMs) || terminalWaitTimeoutMs <= 0 || terminalWaitTimeoutMs > 900_000) throw new Error('Legiara Mail terminal wait timeout must be a finite positive millisecond value up to 900000');
     this.baseUrl = safeOaeBaseUrl(options.baseUrl);
     this.token = options.token;
     this.fetchFn = options.fetch ?? globalThis.fetch;

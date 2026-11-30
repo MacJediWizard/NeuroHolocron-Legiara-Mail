@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -22,15 +23,15 @@ export const DEMO_COMPOSE_OVERRIDE = 'compose.demo.yaml';
 
 const DEMO_COMPOSE_OVERRIDE_CONTENT = `services:
   provision:
-    container_name: openagent-demo-provision
+    container_name: legiara-demo-provision
   mailserver:
-    container_name: openagent-demo-mailserver
+    container_name: legiara-demo-mailserver
   ntfy-provision:
-    container_name: openagent-demo-ntfy-provision
+    container_name: legiara-demo-ntfy-provision
   ntfy:
-    container_name: openagent-demo-ntfy
+    container_name: legiara-demo-ntfy
   api:
-    container_name: openagent-demo-api
+    container_name: legiara-demo-api
 `;
 
 type CommandResult = {
@@ -234,7 +235,7 @@ async function prepareDemoDirectory(
   runOrThrow(
     runtime,
     'git',
-    ['clone', '--depth', '1', 'https://github.com/openagentemail/openagentemail.git', directory],
+    ['clone', '--depth', '1', 'https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail.git', directory],
     undefined,
     'Source download',
   );
@@ -299,7 +300,7 @@ export async function runDemo(
   reporter.info('Dashboard: http://localhost:3100/ui');
   reporter.info(`The admin key is stored in ${envPath}.`);
   reporter.info(
-    'This local demo cannot receive real internet email. Deploy to a VPS when you are ready: https://openagent.email/docs/quickstart',
+    'This local demo cannot receive real internet email. Deploy to a VPS when you are ready: https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/operator-guide.md',
   );
   return { configuredClients, address: created.address };
 }

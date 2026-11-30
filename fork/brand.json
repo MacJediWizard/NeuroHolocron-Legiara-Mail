@@ -1,0 +1,9 @@
+{
+  "productName": "Legiara Mail",
+  "slug": "legiara-mail",
+  "containerPrefix": "legiara",
+  "sampleDomain": "legiara.example",
+  "sourceRepo": "MacJediWizard/NeuroHolocron-Legiara-Mail",
+  "upstreamName": "OpenAgentEmail",
+  "operatorName": "MacJediWizard Consulting, Inc."
+}

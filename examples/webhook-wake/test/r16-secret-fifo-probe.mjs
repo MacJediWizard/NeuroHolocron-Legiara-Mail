@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /** Bounded: open a secret FIFO without blocking the suite. */
 
 import { mkdtempSync } from 'node:fs';
@@ -22,8 +23,8 @@ try {
     routes: {
       canary: {
         subscriptionId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-        domain: 'openagent.email',
-        mailbox: 'alice@openagent.email',
+        domain: 'legiara.example',
+        mailbox: 'alice@legiara.example',
         secretFile: fifo,
         terminal: 'term_examplecanary0001',
       },

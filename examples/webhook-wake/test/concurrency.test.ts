@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { mailBody, postHook, startReceiver, testConfig, testRoute } from './helpers.ts';
 import type { Receiver } from '../src/server.ts';
@@ -55,7 +56,7 @@ describe('concurrency', () => {
           testRoute(),
           testRoute({
             routeKey: 'other',
-            mailbox: 'bob@openagent.email',
+            mailbox: 'bob@legiara.example',
             terminal: 'term_examplestale00002',
             subscriptionId: 'whk_bbbbbbbb-cccc-dddd-eeee-ffffffffffff',
           }),
@@ -70,7 +71,7 @@ describe('concurrency', () => {
         routeKey: 'other',
         body: mailBody({
           id: 'evt_bbbbbbbb-cccc-dddd-eeee-ffffffffffff',
-          data: { address: 'bob@openagent.email', messageId: '9' },
+          data: { address: 'bob@legiara.example', messageId: '9' },
         }),
       }),
     ]);

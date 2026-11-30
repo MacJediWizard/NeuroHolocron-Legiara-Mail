@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 // Development-only Chromium acceptance probe.
 // Start dev/preview.ts first, then run:
 // PREVIEW_BASE=http://127.0.0.1:4310 npx -y bun@1.2.21 run dev/acceptance.mjs
@@ -756,7 +757,7 @@ async function runAcceptance() {
       visible: topbarLogo.getClientRects().length > 0,
       brandMarks: document.querySelectorAll('[class*="brand-mark"]').length,
       wordmarks: [...document.querySelectorAll('#inbox-view .wordmark')]
-        .filter((el) => el.textContent.trim() === 'OpenAgent.email').length,
+        .filter((el) => el.textContent.trim() === 'Legiara Mail').length,
       uses: document.querySelectorAll('use').length,
     };
   })()`);
@@ -766,7 +767,7 @@ async function runAcceptance() {
     `A66 topbar logo is 24x24 (saw ${brand.topbar.join('x')})`,
   );
   check(brand.brandMarks === 0, 'A66 no [class*="brand-mark"] survives');
-  check(brand.wordmarks === 1, 'A66 topbar shows OpenAgent.email exactly once');
+  check(brand.wordmarks === 1, 'A66 topbar shows Legiara Mail exactly once');
   const faviconStatus = await evaluate(
     `fetch('/ui/favicon.svg').then((response) => response.status)`,
   );

@@ -1,9 +1,10 @@
-# openagent.email — one-command self-hosted email platform for AI agents.
+# Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
+# Legiara Mail — one-command self-hosted email platform for AI agents.
 #
 # Two services:
 #   mailserver — docker-mailserver (Postfix + Dovecot + OpenDKIM). ONE catch-all
 #                mailbox on $DOMAIN; every identity address lands in it.
-#   api        — the openagent.email REST/MCP API. Reads the catch-all via IMAP,
+#   api        — the Legiara Mail REST/MCP API. Reads the catch-all via IMAP,
 #                sends via SMTP with a rewritten From, exposes :3100.
 #
 # Usage:
@@ -17,7 +18,7 @@
 # v5.5.1 is also supported. This file does not depend on unverified
 # legacy v1-only interface details.
 
-name: openagentemail
+name: legiara-mail
 
 services:
   # One-shot provisioner: creates the catch-all account, wildcard alias and DKIM
@@ -25,7 +26,7 @@ services:
   # to start Dovecot without at least one account (user-patches.sh runs too late).
   provision:
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
-    container_name: openagent-provision
+    container_name: legiara-provision
     env_file: .env
     volumes:
       - ./docker-data/dms/config/:/tmp/docker-mailserver/
@@ -52,7 +53,7 @@ services:
   mailserver:
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
     hostname: mail.${DOMAIN:?Set DOMAIN in .env}
-    container_name: openagent-mailserver
+    container_name: legiara-mailserver
     env_file: .env
     depends_on:
       provision:
@@ -111,7 +112,7 @@ services:
   # not create them, publish :80, or pull their image.
   certbot-bootstrap:
     image: certbot/certbot:latest
-    container_name: openagent-certbot-bootstrap
+    container_name: legiara-certbot-bootstrap
     profiles: ["letsencrypt-bootstrap"]
     environment:
       SSL_TYPE: ${SSL_TYPE:-self-signed}
@@ -147,7 +148,7 @@ services:
   # 80 only during `certbot renew`.
   certbot-renew:
     image: certbot/certbot:latest
-    container_name: openagent-certbot-renew
+    container_name: legiara-certbot-renew
     profiles: ["letsencrypt"]
     ports:
       - "80:80"
@@ -172,7 +173,7 @@ services:
       context: ./packages/api
       args:
         SOURCE_COMMIT: ${SOURCE_COMMIT:-}
-    container_name: openagent-ntfy-provision
+    container_name: legiara-ntfy-provision
     command: ["bun", "dist/ntfy-provision.js"]
     environment:
       DOMAIN: ${DOMAIN}
@@ -198,7 +199,7 @@ services:
   ntfy:
     # Pin the major release line rather than a floating latest tag.
     image: binwiederhier/ntfy:v2
-    container_name: openagent-ntfy
+    container_name: legiara-ntfy
     # #278：非 root（与 api/ntfy-provision 同 uid）；listen-http :2587 >1024 才可不特权绑定。
     # 升级既有部署：若 cache.db/auth.db 曾以 root 属主存在，up 前须先 chown 1000:1000（#278 窗内清单第一步）。
     user: "1000:1000"
@@ -231,7 +232,7 @@ services:
       context: ./packages/api
       args:
         SOURCE_COMMIT: ${SOURCE_COMMIT:-}
-    container_name: openagent-api
+    container_name: legiara-api
     depends_on:
       mailserver:
         condition: service_healthy

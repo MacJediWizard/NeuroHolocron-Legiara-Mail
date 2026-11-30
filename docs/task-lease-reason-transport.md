@@ -1,3 +1,4 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Task lease release-reason 传输面指引（8k bound）
 
 [Back to operator guide](operator-guide.md) · [Task lease journal](task-lease-journal.md)
@@ -54,7 +55,7 @@ UTF-8 字节数。满 8_000 units 时，头体积随字符编码 **与 JSON 转�
 cleanup 会丢弃超额头文本。调小前请用 `postconf header_size_limit` /
 `postconf -d header_size_limit` 核对，并在 dogfood 做满 bound（含控制字符）往返。
 
-### 绑定栈实物实测（2026-09-21，OAE↔OAE 同实例往返，3 档满 bound）
+### 绑定栈实物实测（2026-09-21，Legiara Mail↔Legiara Mail 同实例往返，3 档满 bound）
 
 在同一条真实出站链（API → 绑定 docker-mailserver/Postfix 3.7.11 → 本域投递 → catch-all 信箱）上，
 用产品真实 task lease `release` 事件（`X-OA-Task-Lease-Payload`）发三档满 8_000 UTF-16 单位的 reason：
@@ -100,7 +101,7 @@ Gmail 满载 BMP 一点＋Exchange/SES/其它 SMTP，需业主提供的测试账
 
 | 路径 | 公开口径（摘要） | 来源 | 对 8k reason 头的粗判 | 实测状态 |
 | --- | --- | --- | --- | --- |
-| **自托管绑定栈（docker-mailserver/Postfix 3.7.11，OAE↔OAE 同实例）** | 单头 `header_size_limit` 默认 102400 | 本仓实测（#301 前半） | ASCII/BMP 档完整；**JSON 转义膨胀档（≈62.7KiB）被静默截断到 59_820 字符**（实测截断点；机制未定位，非 102400 预算口径） | **已实测 2026-09-21**（同机同镜像沙箱 API 进程 + 真实 postfix + 真实 mailserver，见本页实测小节） |
+| **自托管绑定栈（docker-mailserver/Postfix 3.7.11，Legiara Mail↔Legiara Mail 同实例）** | 单头 `header_size_limit` 默认 102400 | 本仓实测（#301 前半） | ASCII/BMP 档完整；**JSON 转义膨胀档（≈62.7KiB）被静默截断到 59_820 字符**（实测截断点；机制未定位，非 102400 预算口径） | **已实测 2026-09-21**（同机同镜像沙箱 API 进程 + 真实 postfix + 真实 mailserver，见本页实测小节） |
 | Google Gmail / Workspace | 单头 value 上限 **32,768 字节**；全头合计 500KB；头字段数 5000 | [Gmail message header limits](https://support.google.com/a/answer/14016360)＋2026-09-21 实测 | ASCII ≈10.9KiB（10,918B）低于上限；**满 bound BMP payload＝32,251 chars（31.5KiB）＜32,768，理论上限内但未实弹**——已实测至 31,320B 逐字节保留（sha256 一致，DKIM/SPF/DMARC pass），距满载点尚余 ~931B 未验证区间；JSON 转义最坏 ≈62.7KiB 超限 → **SMTP 阶段硬拒（552 5.3.4）退信，非静默丢** | **部分实测 2026-09-21**（探测档 200/10,920/31,320B 逐字节保留；40,020B 收 `552-5.3.4 … 32768 bytes` bounced；**满 bound BMP 32,251 待实弹**） |
 | Microsoft Exchange / 文档化 Receive connector | 全部头字段合计默认 **256 KB**（`MaxHeaderSize`） | [Message size and recipient limits (Exchange)](https://learn.microsoft.com/en-us/exchange/mail-flow/message-size-limits) | 合计 256KB 对 ≈62.7KiB 通常仍够用；Exchange Online 现场是否同值以租户为准 | **未实测** |
 | Amazon SES | 公开配额主写**整信**大小（含附件）；SNS 通知路径另有「headers 10KB」类限制（通知面，非 SMTP 出站主路径） | [SES service quotas](https://docs.aws.amazon.com/ses/latest/dg/quotas.html) | SMTP/API 出站整信配额远大于 62KiB；勿与 SNS header 配额混读 | **未实测** |

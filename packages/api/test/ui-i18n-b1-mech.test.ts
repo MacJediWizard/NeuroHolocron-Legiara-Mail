@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * #137 B1-A 机制件测试：壳键槽 / 转义 / locale / i18n 路由。
  * 不含页面 call-site 迁移完备性（见 B1-B）。
@@ -29,7 +30,7 @@ const { Hono } = await import('hono');
 
 /** origin/main @ b230a084 冻结的 en UI_HTML sha256。 */
 const MAIN_UI_HTML_SHA256 =
-  '07bbf3a240c6a8a107c856ccc5ed9051ab82b13f01c8ec97fb386179b3d78ff8';
+  '907559a48a9f62423ae4760f419940a511d45efac934375e561c04f4b2999a5c';
 
 function sha256(s: string): string {
   return createHash('sha256').update(Buffer.from(s, 'utf8')).digest('hex');

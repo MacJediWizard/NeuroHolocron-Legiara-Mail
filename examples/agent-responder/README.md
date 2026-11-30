@@ -1,8 +1,9 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Agent responder templates
 
 Minimal recipes for **webhook → headless agent / Worker → reply**.
 The only long-running piece you must host is the **receiver** (template A or B).
-OpenAgent.email does **not** run an LLM inside the product for you.
+Legiara Mail does **not** run an LLM inside the product for you.
 
 | Variable | A (`receiver.mjs`) | B (`worker.js`) | Notes |
 | --- | --- | --- | --- |
@@ -100,7 +101,7 @@ POST to `http://127.0.0.1:$PORT/`, expect `200` / bad sig → `401` / body >256K
 ## Wrangler deploy (template B) — three steps
 
 1. `npx wrangler secret put WEBHOOK_SIGNING_SECRET` (and the other secrets above).
-2. Point `[vars]` / secrets at your OpenAgent.email base URL and LLM endpoint.
+2. Point `[vars]` / secrets at your Legiara Mail base URL and LLM endpoint.
    Optionally bind a KV namespace as `DEDUPE_KV` for **best-effort**
    `X-OAE-Delivery` / event-id idempotency (96h TTL to cover RFC-0001 §8.3's
    72h retry window; not atomic across isolates).

@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * #177 hardening：marker symlink / timer 上限 / alert scheme /
  * .dirsync wake 前可移除性 / 非 loopback opt-in —— 正负控。
@@ -41,8 +42,8 @@ function fileBase(dir: string): FileConfig {
     routes: {
       canary: {
         subscriptionId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-        domain: 'openagent.email',
-        mailbox: 'alice@openagent.email',
+        domain: 'legiara.example',
+        mailbox: 'alice@legiara.example',
         secretFile: secret,
         terminal: 'term_examplecanary0001',
       },

@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, expect, test } from 'bun:test';
 import { mailBody, postHook, startReceiver, testConfig, testRoute } from './helpers.ts';
 import { mailDedupKey, type Receiver } from '../src/server.ts';
@@ -56,7 +57,7 @@ test('canonical decimal identity is lossless and route-scoped', () => {
   const base = mailDedupKey(route, e, true);
   expect(mailDedupKey(route, { ...e, data: { ...e.data, messageId: '00123', uidValidity: '0001' } }, true)).toBe(base);
   expect(mailDedupKey(route, { ...e, data: { ...e.data, uidValidity: '9007199254740993' } }, true)).not.toBe(mailDedupKey(route, { ...e, data: { ...e.data, uidValidity: '9007199254740992' } }, true));
-  expect(mailDedupKey({ ...route, mailbox: 'bob@openagent.email' }, e, true)).not.toBe(base);
+  expect(mailDedupKey({ ...route, mailbox: 'bob@legiara.example' }, e, true)).not.toBe(base);
   expect(mailDedupKey({ ...route, subscriptionId: 'other' }, e, true)).not.toBe(base);
 });
 

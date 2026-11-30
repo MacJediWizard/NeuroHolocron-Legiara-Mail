@@ -1,3 +1,4 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Current architecture
 
 [Back to README](../README.md#how-it-works)
@@ -128,7 +129,7 @@ signal rather than the sole record of pending work.
 A `2xx` webhook response, a successful terminal-send command, a task claim and a
 completed task are four distinct observations. The current
 [wake example](../examples/webhook-wake/README.md) sends a neutral notification through
-Orca. It does not move the Agent runtime into OAE or prove model consumption.
+Orca. It does not move the Agent runtime into Legiara Mail or prove model consumption.
 
 Sources: [watcher](../packages/api/src/lib/notification-watcher.ts),
 [event dispatcher](../packages/api/src/lib/event-dispatcher.ts),
@@ -145,7 +146,7 @@ Sources: [watcher](../packages/api/src/lib/notification-watcher.ts),
 | OAuth and UI session metadata | Local stores / session memory according to type | Trust-30d UI sessions persist; not every session is restart-durable |
 | Webhook subscriptions and delivery history | Local metadata/JSONL | Queue recovery is not independent of source mail or retention |
 | Pending lease generations | Optional local lease journal | Preserve fences and follow its explicit recovery policy |
-| Model session, workspace and external effects | Agent/Harness environment | OAE neither backs these up nor reverses their effects |
+| Model session, workspace and external effects | Agent/Harness environment | Legiara Mail neither backs these up nor reverses their effects |
 
 Keep stable signing secrets with the backup set. Treat email, local state and external
 agent state as different responsibilities, not as a single database snapshot.

@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { describe, expect, test } from 'bun:test';
 import { parseArgs } from '../src/args.ts';
 import { checkApiHealth, tokenKind } from '../src/connect.ts';
@@ -52,7 +53,7 @@ describe('documented exit codes', () => {
     await expectCode(() => parseArgs(['deploy']), EXIT.ERROR);
   });
 
-  test('2: API is unreachable or not an openagent.email server', async () => {
+  test('2: API is unreachable or not an Legiara Mail server', async () => {
     await expectCode(
       () => checkApiHealth('http://localhost:1', async () => {
         throw new Error('offline');

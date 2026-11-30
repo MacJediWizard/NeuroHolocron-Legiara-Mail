@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { CorrelationSafetyError, canonicalDecisionEvidence, canonicalJson, isQueuedOverlayId, requestFingerprint, transition, type CorrelationRecord, type CorrelationStore, type DecisionEvidence } from './correlation-store.js';
 import { type OaeClient, type OaeTask, type TaskMessage, type TaskState } from './openagentemail.js';
 
@@ -104,7 +105,7 @@ export async function createOrAdopt(store: CorrelationWriter, client: Pick<OaeCl
   return adopted;
 }
 
-export function inputBodyFor(record: CorrelationRecord): string { return `OpenAgentEmail input required ${markerFor(record)}`; }
+export function inputBodyFor(record: CorrelationRecord): string { return `Legiara Mail input required ${markerFor(record)}`; }
 
 export async function requestInputOrReconcile(store: CorrelationWriter, client: Pick<OaeClient, 'inputRequired' | 'get'>, record: CorrelationRecord): Promise<CorrelationRecord> {
   if (!record.taskId) throw new CorrelationSafetyError('input request lacks an adopted task ID');

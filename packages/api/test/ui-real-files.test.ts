@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 
@@ -131,7 +132,7 @@ describe('UI real-file manifest (#520-A)', () => {
     // #137 B2 R1：oauth.error.* 三键入 I18N_EN。
     // #137 B2 R2：Intl formatters 跟随 document.documentElement.lang。
     expect(sha256(UI_JS)).toBe(
-      '86824aed2d667a059820225d5a088ea83b05ac8a2f60d7611d287ccf117f842f',
+      '4aecbebaf92f99a2b5b31625c1e6b0689462e03ba38e6f496e8e3c09186e8c9e',
     );
     expect(sha256(UI_CSS)).toBe(
       '17972c8d27e939a4472b159f36e7b0277b64ce61bcb94efe94adf0b0ed39710b',

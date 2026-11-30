@@ -1,7 +1,7 @@
 {
   "name": "@openagentemail/setup",
   "version": "0.2.1",
-  "description": "Interactive setup wizard for openagent.email",
+  "description": "Interactive setup wizard for Legiara Mail",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
@@ -25,11 +25,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openagentemail/openagentemail.git",
+    "url": "git+https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail.git",
     "directory": "packages/setup"
   },
-  "homepage": "https://openagent.email",
-  "bugs": "https://github.com/openagentemail/openagentemail/issues",
+  "homepage": "https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail",
+  "bugs": "https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/issues",
   "keywords": [
     "email",
     "mcp",

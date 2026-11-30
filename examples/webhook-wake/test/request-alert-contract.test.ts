@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { mailBody, postHook, startReceiver, testConfig, testRoute } from './helpers.ts';
 import { recordingWake } from '../src/wake.ts';
@@ -90,7 +91,7 @@ describe('request and alert contract', () => {
     const receiver = await startReceiver(testConfig({ mode: 'canary' }), { wake: recordingWake(bucket) });
     receivers.push(receiver);
     const first = await postHook(receiver, {
-      body: mailBody({ data: { address: 'eve@openagent.email', messageId: '123' } }),
+      body: mailBody({ data: { address: 'eve@legiara.example', messageId: '123' } }),
     });
     expect(first.status).toBe(503);
     expect(first.json.reason).toBe('mailbox_mismatch');

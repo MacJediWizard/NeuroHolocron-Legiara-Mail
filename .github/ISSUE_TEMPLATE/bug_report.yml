@@ -1,3 +1,4 @@
+# Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 name: Bug report
 description: Report a defect in the mail server, API, MCP server, setup CLI, or dashboard.
 labels:
@@ -12,7 +13,7 @@ body:
     id: area
     attributes:
       label: Area
-      description: Which part of openagent.email is affected?
+      description: Which part of Legiara Mail is affected?
       options:
         - REST API
         - MCP server (agent tools)

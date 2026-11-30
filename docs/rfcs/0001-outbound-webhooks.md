@@ -1,3 +1,4 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # RFC-0001: Outbound event webhooks
 
 - **Status:** **Accepted** — ratified 2026-09-03. Superseded the earlier "Proposed — draft
@@ -9,12 +10,12 @@
   (D5–D17), and one derived consequence (**D2a**) was ruled on separately, overriding this
   document's proposal. Five new questions (**Q18**–**Q22**) were opened by the review rounds
   and remain for the owner. Where §16 still reads as open, §17 is authoritative.
-- **Issue:** [#109](https://github.com/openagentemail/openagentemail/issues/109)
+- **Issue:** #109
 - **Decision scope:** event catalog, payload schema, signing and verification, delivery
   semantics (retry, ordering, dead letters), SSRF and egress safety, configuration
   surface (env + REST), coexistence with `mail_wait_for`, and the secret/rotation model.
 - **Out of scope:** auto-reply / responder engines (#105), cross-domain federation
-  (#59), inbound webhooks (external system → OAE), any change to the mail or task
+  (#59), inbound webhooks (external system → Legiara Mail), any change to the mail or task
   state machines, and hosted-plan billing or quota policy.
 - **Implementation code:** none. This is a design document. Code-shaped blocks below are
   wire-format illustrations and operator commands, not a reference implementation.
@@ -29,12 +30,12 @@
 
 ## 1. Summary
 
-OpenAgentEmail today is **pull-only**. An agent that wants to know whether mail arrived
+Legiara Mail today is **pull-only**. An agent that wants to know whether mail arrived
 must ask: `mail_wait_for` long-polls `POST /v1/messages/wait`, watchers poll IMAP, humans
 refresh the dashboard. The server never speaks first.
 
 This RFC proposes **outbound event webhooks**: an operator (or an identity-scoped agent
-token) registers an HTTPS callback URL, and OAE POSTs a small signed JSON event to it
+token) registers an HTTPS callback URL, and Legiara Mail POSTs a small signed JSON event to it
 when something happens — starting with `mail.received`.
 
 The design deliberately reuses four subsystems that already exist and are already
@@ -54,11 +55,11 @@ The decisions that carry the most risk are **not** cryptographic. They are:
    is off by default (§11.4). Fixing this means refactoring a loop that works today.
 2. **"Reuse the existing SSRF policy" is a trap as stated.** The shared policy permits
    private addresses *unless* told otherwise, and the flag that tells it otherwise defaults
-   to off. Naively reusing it would let any token holder point OAE at the compose-internal
+   to off. Naively reusing it would let any token holder point Legiara Mail at the compose-internal
    network — the exact attack §9.6 exists to describe. §9.1 gives the one-line composition
    rule that prevents this, and §14 item 2 makes it the highest-value test in the feature.
 3. **Webhooks invert who must be network-reachable.** Long-polling requires the *agent* to
-   reach OAE; webhooks require OAE to reach the *agent*. Neither replaces the other, and
+   reach Legiara Mail; webhooks require Legiara Mail to reach the *agent*. Neither replaces the other, and
    the long-poll path must not be deprecated (§11.2).
 
 Consequently three of the six PRs in §15 touch production code that predates this feature
@@ -387,7 +388,7 @@ constant in a design document becomes an invented requirement in an implementati
   `X-GitHub-Delivery` (a UUID unique per delivery attempt) alongside the signature, plus
   `X-GitHub-Hook-ID` and a `GitHub-Hookshot/` user agent. Splitting these lets a consumer
   route and dedupe *before* parsing JSON, and gives a support vocabulary ("which delivery
-  failed?"). OAE adopts `X-OAE-Event`, `X-OAE-Delivery`, and a
+  failed?"). Legiara Mail adopts `X-OAE-Event`, `X-OAE-Delivery`, and a
   `openagentemail-webhooks/1` user agent (§7.1).
 - **A 10-second response timeout.** GitHub documents that the endpoint *"should respond
   with a 2XX response within 10 seconds"*, after which GitHub terminates the connection
@@ -405,7 +406,7 @@ constant in a design document becomes an invented requirement in an implementati
 - **A manual redelivery affordance backed by a stored delivery log.** GitHub lets you
   replay a delivery from the past **3 days**, through the UI or
   `POST …/hooks/{hook_id}/deliveries/{delivery_id}/attempts`. This is the cheapest
-  possible dead-letter UX and maps directly onto the `notification-log.jsonl` pattern OAE
+  possible dead-letter UX and maps directly onto the `notification-log.jsonl` pattern Legiara Mail
   already has. Adopted as `POST /v1/webhooks/deliveries/:id/redeliver` (§10.3), with the
   same 30-day retention as the rest of the repo's logs.
 - **An algorithm-prefixed signature value.** GitHub's `X-Hub-Signature-256: sha256=<hex>`
@@ -420,15 +421,15 @@ constant in a design document becomes an invented requirement in an implementati
   is the **integrator's** problem — GitHub's own suggested automation is a user-authored
   cron GitHub Action that walks recent deliveries and re-posts them. That is a defensible
   choice for a platform with a built-in scheduler sitting next to every consumer, and it
-  is indefensible for OAE, whose consumers are fifty-line scripts and serverless functions
+  is indefensible for Legiara Mail, whose consumers are fifty-line scripts and serverless functions
   (#109's own framing). A failed delivery that nobody retries is a silently dropped mail
-  event, which is exactly what #109 forbids. **OAE retries automatically** (§8.3) *and*
+  event, which is exactly what #109 forbids. **Legiara Mail retries automatically** (§8.3) *and*
   offers manual redelivery.
 - **Fat payloads.** GitHub sends the whole resource — a `push` event can carry hundreds of
   commits. That works because GitHub's consumers are CI systems with fat pipes and because
-  GitHub owns both ends of the trust relationship. OAE's payload crosses to a third party
+  GitHub owns both ends of the trust relationship. Legiara Mail's payload crosses to a third party
   and may contain mail metadata, so bounding is structural (§6.5), not best-effort.
-- **Repository-scoped, UI-first management.** OAE has no per-repo concept and, per §2.2,
+- **Repository-scoped, UI-first management.** Legiara Mail has no per-repo concept and, per §2.2,
   no new UI in v1.
 
 **Not usable as precedent:** GitHub publishes **no** statement about delivery ordering,
@@ -437,7 +438,7 @@ not GitHub. GitHub also publishes no numeric retry budget (there is none) and no
 rotation procedure; what it *does* do is emit a legacy `X-Hub-Signature` (HMAC-SHA1)
 alongside `X-Hub-Signature-256` for algorithm migration, which is dual-*algorithm*
 emission rather than dual-*secret*, and is discussed in §12.2 as the weaker cousin of the
-mechanism OAE adopts.
+mechanism Legiara Mail adopts.
 
 ### 4.2 Stripe webhooks
 
@@ -449,20 +450,20 @@ mechanism OAE adopts.
   told to reject deliveries whose timestamp is outside a tolerance window; the **client
   libraries' default is 5 minutes**, and it is a parameter the consumer passes, not a
   server-enforced limit. This makes replay protection a property of the *signature* rather
-  than of a server-side nonce store — which matters enormously here, because OAE has no
+  than of a server-side nonce store — which matters enormously here, because Legiara Mail has no
   database to keep nonces in. Adopted in shape (§7.2, §7.4), with the important difference
-  that OAE's tolerance is an operator setting that is *published to consumers*
+  that Legiara Mail's tolerance is an operator setting that is *published to consumers*
   (`WEBHOOK_TIMESTAMP_TOLERANCE_SEC`, surfaced in `GET /v1/webhooks`) rather than a library
   default each integrator must guess.
 - **A thin envelope with a typed `data` object.** Stripe's Event object — `id`, `object`,
   `api_version`, `created`, `type`, `data.object`, `livemode`, `pending_webhooks`,
   `request` — is versioned, self-describing, and stable across event types. Adopted, with
-  the fields OAE actually needs (§6.1).
+  the fields Legiara Mail actually needs (§6.1).
 - **Treat the payload as a snapshot and re-fetch authoritative state through the API.**
   Stripe documents this explicitly: consumers should *"retrieve the API resource from the
   Stripe API to access the latest and up-to-date object definition."* It is the decision
   that makes everything else cheap. If the webhook only has to be *good enough to act on*,
-  the payload can stay small, the content-exposure question collapses (§6.5), and OAE never
+  the payload can stay small, the content-exposure question collapses (§6.5), and Legiara Mail never
   has to design a webhook-side representation of a mail body. The consumer fetches
   `GET /v1/messages/:id` with its own credentials. Adopted as a hard rule.
   **Consequence worth stating plainly: possession of a webhook signing secret is not a
@@ -500,9 +501,9 @@ mechanism OAE adopts.
 
 - **`api_version` pinning per endpoint.** Stripe's per-account API version pinning is a
   large compatibility machine justified by thousands of breaking-change-averse
-  integrations. OAE has one payload version and additive-only evolution rules (§5.3).
+  integrations. Legiara Mail has one payload version and additive-only evolution rules (§5.3).
 - **A database-backed event log.** Stripe can inspect and replay from durable storage at
-  scale. OAE keeps a bounded 30-day JSONL and says so (§8.6).
+  scale. Legiara Mail keeps a bounded 30-day JSONL and says so (§8.6).
 
 **Not usable as precedent:** Stripe publishes no numeric response timeout — it says the
 endpoint must return 2xx *"quickly … before any complex logic that could cause a timeout"*
@@ -523,19 +524,19 @@ because it signs one webhook and not the other, and the contrast is instructive.
   2 hours, 5 hours, 10 hours, 10 hours (in addition to the previous)"* — eight attempts.
   This is the single most useful number set in the comparison, because it is (a) published
   rather than vague, (b) bounded rather than open-ended, and (c) derived for **email
-  events**, the same domain. OAE adopts this shape in §8.3 and credits it.
+  events**, the same domain. Legiara Mail adopts this shape in §8.3 and credits it.
 
   **Worth recording: Resend's own docs disagree with themselves.** Its dashboard webhooks
   introduction page lists only *"5 seconds, 5 minutes, 30 minutes, 2 hours, 5 hours,
   10 hours"* — six delays, no leading immediate attempt and no trailing second 10 hours.
   Neither page states whether its numbers are inter-attempt delays or offsets from the
   first, which changes the total span by hours. This is not a dig at Resend; it is the
-  reason §8.3 specifies OAE's schedule as explicit delays with a computed worst-case span,
+  reason §8.3 specifies Legiara Mail's schedule as explicit delays with a computed worst-case span,
   rather than inheriting a list that even a well-run vendor documents two ways.
 - **Resend's documented auto-disablement.** *"If the endpoint continues to fail, Resend
   will eventually disable it automatically and send a second notification to let you
   know."* Disablement **plus an explicit second notification** is the complete form of
-  "fail visible, never silent". Adopted as the circuit breaker (§8.5), with OAE's
+  "fail visible, never silent". Adopted as the circuit breaker (§8.5), with Legiara Mail's
   notification riding the existing ntfy urgent path where available.
 - **Svix's multi-signature rotation header.** The Standard Webhooks specification defines
   `webhook-id` / `webhook-timestamp` / `webhook-signature`, and Svix-hosted senders —
@@ -550,11 +551,11 @@ because it signs one webhook and not the other, and the contrast is instructive.
   event types**, of which **11** are in the `email.*` namespace. That is direct evidence
   from a mature commercial email product that a one-event v1 (§5.1) is not embarrassingly
   small, and that a wide catalog is a liability rather than a feature. Resend also has an
-  `email.received`, which validates OAE's choice of `mail.received` as the starting point.
+  `email.received`, which validates Legiara Mail's choice of `mail.received` as the starting point.
 - **Manual replay of both outcomes.** Resend documents that *"You can replay both `failed`
   and `succeeded` webhook messages."* Replaying a *successful* delivery is a small idea
   worth stealing: it is how an integrator tests their handler against a real payload
-  without waiting for real mail. OAE's equivalent is
+  without waiting for real mail. Legiara Mail's equivalent is
   `GET /v1/webhooks/:id/deliveries` plus `POST /v1/webhooks/deliveries/:id/redeliver`
   (§10.3), and §16 Q15 asks whether redelivery of succeeded events should be in v1.
   Stale / unknown delivery-list cursors on `GET /v1/webhooks/:id/deliveries` return
@@ -565,15 +566,15 @@ because it signs one webhook and not the other, and the contrast is instructive.
 - **Svix's binding of the delivery id into the signed string.** Svix signs
   `<id>.<timestamp>.<payload>`. That is necessary for Svix because its message id lives
   only in a header, so an unbound signature could be replayed across deliveries that share
-  a timestamp and body. OAE's event `id` is **already inside the signed body** (§6.1), so
+  a timestamp and body. Legiara Mail's event `id` is **already inside the signed body** (§6.1), so
   binding it again in the signed string would add nothing; only the timestamp needs
   binding, which is Stripe's shape and what §7.2 adopts. Recorded here because "copy Svix
   exactly" is the obvious suggestion and it is redundant for this payload layout.
 - **Svix's base64 signature encoding.** Noted and deliberately declined in §7.2, which
   chooses hex for integrator familiarity. Recorded as an open question (§16, Q13) because
   it is a genuine trade rather than a clear win.
-- **Delegating delivery to an external service.** Svix is a vendor. OAE is self-hosted by
-  definition (#109: *"self-hosted OAE instances run on public servers by definition"*);
+- **Delegating delivery to an external service.** Svix is a vendor. Legiara Mail is self-hosted by
+  definition (#109: *"self-hosted Legiara Mail instances run on public servers by definition"*);
   adding a required third party in the delivery path would invert the product's premise and
   add a trust root the operator does not control.
 - **`multipart/form-data` with raw MIME (SendGrid inbound parse).** SendGrid posts the
@@ -598,13 +599,13 @@ because it signs one webhook and not the other, and the contrast is instructive.
   messages undeliverable after **3 days** *"will be dropped"* and that *"SendGrid will not
   send a notification before the message is dropped."* Irreversible data loss with no
   signal is the exact failure mode #109 forbids. (SendGrid's docs are internally ambiguous
-  about whether a 4XX enters the 3-day retry loop or is dropped immediately; OAE resolves
-  this explicitly in §8.2 rather than leaving it undefined.) OAE dead-letters into an
+  about whether a 4XX enters the 3-day retry loop or is dropped immediately; Legiara Mail resolves
+  this explicitly in §8.2 rather than leaving it undefined.) Legiara Mail dead-letters into an
   inspectable log and raises a health signal instead (§8.5, §8.6, §13).
 
 ### 4.4 Summary
 
-| Dimension | GitHub | Stripe | Resend / Svix | SendGrid inbound parse | **OAE v1** |
+| Dimension | GitHub | Stripe | Resend / Svix | SendGrid inbound parse | **Legiara Mail v1** |
 | --- | --- | --- | --- | --- | --- |
 | Signature | `X-Hub-Signature-256: sha256=<hex>` over raw body | `Stripe-Signature: t=,v1=<hex>` over `t.body` | `svix-signature: v1,<base64>` over `id.ts.body` | **none** | `X-OAE-Signature: t=,v1=<hex>` over `t.body` |
 | Replay defense | none intrinsic | timestamp tolerance (5 min library default) | timestamp tolerance | URL secrecy | timestamp tolerance + `id` dedupe |
@@ -619,7 +620,7 @@ because it signs one webhook and not the other, and the contrast is instructive.
 The design is Stripe's envelope, timestamp-binding, refetch, and ordering-disclaimer
 discipline; Resend's published retry schedule and auto-disable-plus-notify behavior;
 Svix's multi-signature rotation; GitHub's operational affordances (typed headers, ping,
-manual redelivery) and its 10-second timeout; and OAE's own payload-bounding and SSRF
+manual redelivery) and its 10-second timeout; and Legiara Mail's own payload-bounding and SSRF
 machinery. The two deliberate divergences from all four vendors are **automatic retry**
 (where GitHub does nothing and SendGrid drops silently) and **structural payload bounding**
 (where only Resend is comparably thin, and none of them bound by policy rather than by
@@ -685,7 +686,7 @@ act on it:
   "type": "webhook.ping",
   "payloadVersion": "v1",
   "createdAt": "2026-09-03T12:20:01.104Z",
-  "domain": "openagent.email",
+  "domain": "legiara.example",
   "data": {
     "object": "webhook",
     "webhookId": "whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
@@ -775,8 +776,8 @@ Every delivery body is a single JSON object:
 | `id` | string | `evt_` + UUIDv4. Globally unique per event. **The consumer's dedupe key.** The same `id` may be delivered more than once (§8.1). |
 | `type` | string | Event type (§5). |
 | `payloadVersion` | string | `"v1"`. Bumped only on a breaking change (§7.6). |
-| `createdAt` | string | RFC 3339 UTC, millisecond precision. When OAE created the event, *not* when the mail arrived. |
-| `domain` | string | The emitting instance's `config.domain`. Lets one consumer disambiguate multiple OAE instances. |
+| `createdAt` | string | RFC 3339 UTC, millisecond precision. When Legiara Mail created the event, *not* when the mail arrived. |
+| `domain` | string | The emitting instance's `config.domain`. Lets one consumer disambiguate multiple Legiara Mail instances. |
 | `data` | object | Type-specific payload (§6.2). |
 
 Event ids follow the repository's existing UUID convention (`lib/task-id.ts` validates
@@ -791,7 +792,7 @@ from the event id and not from the opaque cursor. Whether to move to UUIDv7/ULID
 | --- | --- | --- | --- |
 | `object` | `"mail"` | metadata | Stripe-style discriminator, so `data` is self-describing. |
 | `address` | string | metadata | The mailbox this event is scoped to. Always a single address (§5.1). |
-| `messageId` | string | metadata | OAE message id — a **decimal IMAP UID as a string**, not a UUID (`toDetail()` emits `String(uid)`; `getMessageWith()` parses the parameter as a positive integer, `imap.ts:903-905`). Usable against `GET /v1/messages/:id` **only together with `uidValidity`** — see the warning below. |
+| `messageId` | string | metadata | Legiara Mail message id — a **decimal IMAP UID as a string**, not a UUID (`toDetail()` emits `String(uid)`; `getMessageWith()` parses the parameter as a positive integer, `imap.ts:903-905`). Usable against `GET /v1/messages/:id` **only together with `uidValidity`** — see the warning below. |
 | `cursor` | string | metadata | Signed `mail-cursor-v1` token (§3.7). **Opaque — never string-compare or sort on it** (§8.4). A resume token to hand back to the list API once `GET /v1/messages` accepts one (§3.7, §15). |
 | `uid` | integer | metadata | The IMAP UID as a number. With `receivedAt`, the **supported ordering key** (§8.4). |
 | `uidValidity` | integer | metadata | The mailbox generation that produced `uid` and `messageId`. UIDs from different `uidValidity` values are not comparable. |
@@ -969,17 +970,17 @@ Body:
   "type": "mail.received",
   "payloadVersion": "v1",
   "createdAt": "2026-09-03T12:26:40.412Z",
-  "domain": "openagent.email",
+  "domain": "legiara.example",
   "data": {
     "object": "mail",
-    "address": "postmaster@openagent.email",
+    "address": "postmaster@legiara.example",
     "messageId": "4821",
     "cursor": "mail-cursor-v1.Zm9sZGVy… (opaque — never sort on this)",
     "uid": 4821,
     "uidValidity": 17,
     "receivedAt": "2026-09-03T12:26:39.000Z",
     "from": { "address": "no-reply@bank.example", "name": "Bank Example" },
-    "to": ["postmaster@openagent.email"],
+    "to": ["postmaster@legiara.example"],
     "cc": [],
     "subject": "Your verification code",
     "sizeBytes": 18432,
@@ -1009,14 +1010,14 @@ An `approval.requested` delivery at `metadata` scope (§6.3):
   "type": "approval.requested",
   "payloadVersion": "v1",
   "createdAt": "2026-09-03T12:31:07.884Z",
-  "domain": "openagent.email",
+  "domain": "legiara.example",
   "data": {
     "object": "approval",
     "taskId": "3f8a1c62-9d4e-4b07-a5f1-6c2e8d904b73",
     "taskState": "input-required",
-    "from": "researcher@openagent.email",
-    "to": "owner@openagent.email",
-    "reviewer": "owner@openagent.email",
+    "from": "researcher@legiara.example",
+    "to": "owner@legiara.example",
+    "reviewer": "owner@legiara.example",
     "subject": "Approve outbound send to press@example.com",
     "createdAt": "2026-09-03T12:31:07.512Z",
     "expiresAt": "2026-09-04T12:31:07.512Z",
@@ -1032,7 +1033,7 @@ At `preview` scope this adds `actionArguments`, bounded by
 `WEBHOOK_APPROVAL_ARGS_MAX_BYTES` and `WEBHOOK_APPROVAL_ARGS_MAX_DEPTH` — and the consumer
 can verify what it fetches from `GET /v1/tasks/:id` against `digest` before acting (§6.3).
 
-Expected consumer response: any `2xx`. OAE reads at most
+Expected consumer response: any `2xx`. Legiara Mail reads at most
 `WEBHOOK_RESPONSE_MAX_BYTES` of the response body and discards it; the response body has
 no defined meaning and must not be relied upon by either side.
 
@@ -1058,7 +1059,7 @@ Three reasons the bounding is structural rather than a truncation pass:
    arbitrary external host. That distinction is the whole security argument for scopes.
 3. **Bounds reuse the push-tier constants' shape, not their values.** The ntfy caps
    (3500 bytes total, 280-char preview) exist because a phone-push relay is the
-   bottleneck. A webhook's bottleneck is OAE's own egress and the JSONL log, so the caps
+   bottleneck. A webhook's bottleneck is Legiara Mail's own egress and the JSONL log, so the caps
    are relaxed but still explicit (§6.6). The *helpers* — `truncateUtf8Bytes()`,
    `boundPreviewChars()` — are reused so truncation stays UTF-8-safe.
 
@@ -1085,7 +1086,7 @@ fragment to the log (§8.6).
 | `WEBHOOK_CODE_ENTRY_CHARS` | 200 | Same as `PUSH_OTP_ENTRY_CHARS`. |
 | `WEBHOOK_APPROVAL_ARGS_MAX_BYTES` | 4096 | Far below the 64 KiB the task API allows (`APPROVAL_ACTION_MAX_BYTES`, `tasks-internal.ts:99`). A reviewer deciding on a phone needs the gist; the full arguments are one `GET /v1/tasks/:id` away, and the `digest` proves they are the announced ones (§6.3). |
 | `WEBHOOK_APPROVAL_ARGS_MAX_DEPTH` | 4 | Below the API's 10 (`APPROVAL_ACTION_MAX_DEPTH`). Deep nesting buys a reviewer nothing and costs payload. |
-| `WEBHOOK_RESPONSE_MAX_BYTES` | 4096 | Mirrors `CIMD_MAX_BYTES` (5 KiB) and `NTFY_REQUEST_MAX_BYTES`. OAE needs only the status code; an unbounded response read is an amplification vector. |
+| `WEBHOOK_RESPONSE_MAX_BYTES` | 4096 | Mirrors `CIMD_MAX_BYTES` (5 KiB) and `NTFY_REQUEST_MAX_BYTES`. Legiara Mail needs only the status code; an unbounded response read is an amplification vector. |
 
 Overflow behavior: if a payload still exceeds `WEBHOOK_PAYLOAD_MAX_BYTES` after field
 truncation, the delivery proceeds with fields dropped in a **defined order**, never by
@@ -1158,11 +1159,11 @@ signature should not be reading payload fields yet.
 | `X-OAE-Event` | the event type — `mail.received`, `approval.requested`, or `webhook.ping` | Route before parsing (GitHub). **Always byte-identical to the body's `type` field**, so a consumer may use either; the header exists so it need not parse first. |
 | `X-OAE-Delivery` | `dlv_` + UUIDv4 | One **attempt**. Distinct from `id`, which is per **event**. Support and redelivery vocabulary. |
 | `X-OAE-Signature` | `t=<unix-seconds>,v1=<hex>[,v1=<hex>]` | Timestamp + one or more signatures. Uniformly comma-delimited (Stripe's grammar); `v1` may repeat during rotation. |
-| `User-Agent` | `openagentemail-webhooks/1` | Egress identification; lets a consumer's WAF allowlist OAE. |
+| `User-Agent` | `openagentemail-webhooks/1` | Egress identification; lets a consumer's WAF allowlist Legiara Mail. |
 | `Content-Type` | `application/json` | Always. |
 
 `X-OAE-Delivery` changes on every retry attempt; `id` in the body does not. Consumers
-dedupe on `id`, and use `X-OAE-Delivery` only when asking OAE's operator or logs about a
+dedupe on `id`, and use `X-OAE-Delivery` only when asking Legiara Mail's operator or logs about a
 specific attempt.
 
 ### 7.2 Signed string (normative)
@@ -1183,13 +1184,13 @@ ignored rather than rejected, which is what lets `v2=` be added later (§7.6).
 
 The `t + "." + body` construction is unambiguous without length prefixes because `t` is a
 fixed-format non-negative integer, so the first `.` in the signed string is always the
-separator. If OAE ever signs a multi-field tuple with free-form text in a leading field,
+separator. If Legiara Mail ever signs a multi-field tuple with free-form text in a leading field,
 it must adopt the `mail-body-v2` length-prefix construction (`mail-stamp.ts:79`) instead.
 That alternative is recorded here so the choice is deliberate rather than accidental.
 
 **Encoding: lower-case hex, not base64url.** This is a conscious deviation from the
 repository's stamp convention (`taskStamp`, `mail-stamp`, `mail-cursor` all use
-base64url). The reason is that those are verified by OAE's own code, whereas a webhook
+base64url). The reason is that those are verified by Legiara Mail's own code, whereas a webhook
 signature is verified by third parties whose existing snippets, libraries, and stack
 overflow answers all assume hex — GitHub uses `sha256=<hex>`, Stripe uses `v1=<hex>`.
 Internal consistency is worth less than integrator familiarity at a public boundary.
@@ -1214,7 +1215,7 @@ Documented as an ordered procedure, with the failure mode of skipping each step:
 5. **Fail closed — but only after trying every *supported* scheme.** Missing header,
    malformed header, timestamp skew, or no matching signature among the schemes the consumer
    implements all reject the delivery. An **unrecognized** key in the header (`v2=`, or
-   anything else from a future OAE) is **ignored, not rejected**, per §7.2 — otherwise the
+   anything else from a future Legiara Mail) is **ignored, not rejected**, per §7.2 — otherwise the
    first additive scheme rollout would break every consumer that had not yet upgraded, which
    is the exact failure §7.6 exists to prevent. There is no unsigned or warn-only mode.
 6. **Dedupe on `id`**, then process. At-least-once means duplicates are normal (§8.1).
@@ -1232,7 +1233,7 @@ printf '%s.%s' "$T" "$RAW_BODY" \
 Two independent layers, because a webhook endpoint is a public URL:
 
 - **Timestamp tolerance** (§7.3 step 3) bounds the useful lifetime of a captured delivery
-  to 300 s. This is stateless — it costs OAE nothing and requires no nonce store, which
+  to 300 s. This is stateless — it costs Legiara Mail nothing and requires no nonce store, which
   matters because there is no database.
 - **Idempotency on `id`** on the consumer side, which also handles legitimate duplicate
   delivery from retries.
@@ -1240,7 +1241,7 @@ Two independent layers, because a webhook endpoint is a public URL:
 A captured delivery replayed *within* the tolerance window to the *same* endpoint is not
 defended against, and cannot be cheaply: the attacker would already need the endpoint's
 secret-bearing channel. This limitation is stated rather than papered over, because the
-alternative (server-side nonces) requires durable state OAE does not have.
+alternative (server-side nonces) requires durable state Legiara Mail does not have.
 
 ### 7.5 Why not canonical JSON
 
@@ -1273,7 +1274,7 @@ and it is wrong for this use case.
   a legacy `v0=` next to `v1=` (§4.2), which is direct evidence that a versioned prefix
   lets two schemes coexist for years without breaking consumers. And SendGrid's outbound
   Event Webhook signs with **ECDSA** over timestamp + raw payload bytes (§4.3), so
-  asymmetric webhook signing is a shipping commercial practice, not an exotic design OAE
+  asymmetric webhook signing is a shipping commercial practice, not an exotic design Legiara Mail
   would be pioneering.
 - **Forward compatibility with #59 is the reason for the prefix.** Federation needs
   asymmetric signatures with key ids and `.well-known` discovery. An asymmetric scheme
@@ -1287,7 +1288,7 @@ and it is wrong for this use case.
 
 ### 8.1 At-least-once
 
-Every guarantee OAE makes, stated plainly so it can be quoted in user docs:
+Every guarantee Legiara Mail makes, stated plainly so it can be quoted in user docs:
 
 - A delivery that returns `2xx` within the timeout is **successful** and is not retried.
 - An event may be delivered **more than once**. Retries, process restarts, and
@@ -1308,11 +1309,11 @@ suggestion, and it belongs in the first paragraph of the user-facing docs.
 | retryable | connection error, DNS failure at delivery time, timeout, `5xx`, `408`, `429` | yes |
 | permanent | any other `4xx`, **or any `3xx`** (redirects are never followed, §9.4) | **no** — dead-letter immediately |
 | refused | SSRF policy violation resolved at delivery time (§9.3) | **no** — dead-letter + disable endpoint |
-| deferred | OAE's **own** local limit denied the attempt — per-endpoint delivery rate (§8.7) or the instance-wide concurrency pool being full | **yes** — rescheduled, and it does **not** consume an attempt |
+| deferred | Legiara Mail's **own** local limit denied the attempt — per-endpoint delivery rate (§8.7) or the instance-wide concurrency pool being full | **yes** — rescheduled, and it does **not** consume an attempt |
 
 `deferred` is its own outcome because it is not a failure and must not be accounted as one.
 A healthy address that receives more than `WEBHOOK_RATE_DELIVER_PER_MIN` deliverable events in
-a minute will have attempts denied *by OAE*, and charging those against the endpoint would
+a minute will have attempts denied *by Legiara Mail*, and charging those against the endpoint would
 mean a busy mailbox disables its own healthy endpoint. So a `deferred` attempt: consumes no
 slot in the §8.3 schedule, does not increment `consecutiveFailures` (§8.5), is not dead-lettered,
 and is rescheduled at the **later** of the limiter's `retryAfterSec` and the next schedule
@@ -1345,7 +1346,7 @@ consumer.
 
 `refused` is its own outcome rather than a variant of `permanent` because it has a
 different operator meaning: the endpoint is not broken, it is **disallowed**, and retrying
-would mean OAE repeatedly attempting a blocked connection to an internal address. That
+would mean Legiara Mail repeatedly attempting a blocked connection to an internal address. That
 must stop immediately and loudly (§9).
 
 ### 8.3 Retry schedule
@@ -1451,7 +1452,7 @@ what #109 forbids.
 
 ### 8.4 Ordering: not guaranteed
 
-**OAE makes no ordering guarantee, and this RFC recommends against attempting one.** The
+**Legiara Mail makes no ordering guarantee, and this RFC recommends against attempting one.** The
 reasons are structural, not implementation laziness:
 
 - Retries reorder by construction. An event that fails once and succeeds at attempt 3
@@ -1461,7 +1462,7 @@ reasons are structural, not implementation laziness:
 - The event source's UID watermark is re-anchored when `UIDVALIDITY` changes
   (§3.1), which can produce gaps or repeats independent of delivery.
 
-What OAE provides instead, so a consumer that *needs* order can establish it:
+What Legiara Mail provides instead, so a consumer that *needs* order can establish it:
 
 1. **`data.receivedAt`, then `data.uid`** — the authoritative per-address ordering key, and
    the same `(t desc, uid desc)` order the IMAP layer and the list API use
@@ -1481,7 +1482,7 @@ A consumer requiring strict order should treat webhooks as a *wakeup signal* and
 authoritative state through the list API, which is ordered and paginated at the IMAP layer.
 That pattern — push to wake, pull to read — is the recommended integration shape, and it is
 also what makes the payload bounding in §6.5 acceptable. It does depend on the prerequisite in
-§3.7, and that prerequisite is **larger than exposing the existing cursor**: the cursor OAE
+§3.7, and that prerequisite is **larger than exposing the existing cursor**: the cursor Legiara Mail
 has today paginates *backwards* (`isAfterCursor()` selects older mail), so it cannot express
 "everything since my last delivery". Forward catch-up needs a new `since` query. Until it
 lands, the bearer list API returns only the newest N messages with no resume token in either
@@ -1508,7 +1509,7 @@ somebody look. This is why there is no separate `active` boolean (§10.5) — on
 plus a reason expresses strictly more than two overlapping on/off switches.
 
 - **`unverified`** — the initial state on creation. Decision **D12** (§17) made creation
-  asynchronous, so OAE does not block `POST /v1/webhooks` on a third party's latency; instead
+  asynchronous, so Legiara Mail does not block `POST /v1/webhooks` on a third party's latency; instead
   the endpoint is created, a `webhook.ping` is fired in the background, and the state stays
   `unverified` until some delivery succeeds. **Events are still delivered while
   `unverified`** — the state is advisory, not a gate, because a correctly configured endpoint
@@ -1516,7 +1517,7 @@ plus a reason expresses strictly more than two overlapping on/off switches.
   operator feedback: the dashboard (§10.8) and `GET /v1/webhooks/:id` show it, so "I created
   this and never checked it" is visible.
 - **`enabled`** — normal delivery.
-- **`disabled`** — OAE makes **no** delivery attempts. New events for that endpoint are
+- **`disabled`** — Legiara Mail makes **no** delivery attempts. New events for that endpoint are
   dead-lettered immediately rather than queued, so a dead endpoint cannot accumulate an
   unbounded backlog over the three-day retry horizon (§8.3).
 
@@ -1545,7 +1546,7 @@ up front with `reason=subscription_deleted`. Those paths are **not** lazy cleanu
 - **Any successful delivery resets it to zero.** This is what makes attempt-counting safe, and
   it is the whole reason the ruling works: an endpoint that fails once and recovers is never
   disabled, no matter how busy it is.
-- `deferred` does **not** count (§8.2). That outcome means OAE's own limiter refused the
+- `deferred` does **not** count (§8.2). That outcome means Legiara Mail's own limiter refused the
   attempt, so the endpoint is healthy and charging it would let a busy mailbox disable itself.
 - `refused` disables **immediately**, without waiting for the threshold — an SSRF refusal is a
   configuration or attack signal, not a transient outage.
@@ -1603,7 +1604,7 @@ the last successful delivery tells the consumer exactly where to resume.
 
 ### 8.6 Persistence
 
-OAE has no database, so the durable design must be a file, and the repository already has
+Legiara Mail has no database, so the durable design must be a file, and the repository already has
 a proven shape for one.
 
 **`DATA_DIR/webhook-deliveries.jsonl`** — append-only, 0600 in a 0700 directory, single
@@ -1621,10 +1622,10 @@ Each row records one delivery attempt:
   "runId": "run_0",
   "deliveryId": "dlv_6f1c…",
   "type": "mail.received",
-  "address": "postmaster@openagent.email",
+  "address": "postmaster@legiara.example",
   "messageId": "4821",
   "uidValidity": 17,
-  "rfc822MessageId": "<20260903122639.4821@mail.openagent.email>",
+  "rfc822MessageId": "<20260903122639.4821@mail.legiara.example>",
   "taskId": null,
   "taskCreatedAt": null,
   "expiresInSec": null,
@@ -1758,7 +1759,7 @@ Rules:
 
   - **`approval.requested`** re-fetches by task id, which has a real lookup primitive
     (`getTaskSnapshot()`), so reconstruction is exact and survives any IMAP renumbering.
-  - **`mail.received`** has no lookup-by-UUID primitive: the OAE message id **is** the IMAP
+  - **`mail.received`** has no lookup-by-UUID primitive: the Legiara Mail message id **is** the IMAP
     UID within the inbox, and a UID is only addressable while `UIDVALIDITY` is unchanged.
     `lib/imap.ts` never mentions `uidValidity` at all, so nothing today detects the mismatch.
     The log row therefore records **`uidValidity`** at emission, and reconstruction proceeds
@@ -1970,7 +1971,7 @@ Therefore:
    permitted *only because* it resolved to a private address under the escape hatch (§9.5),
    but the ordinary SSRF policy treats **public** addresses as valid — so re-applying that
    policy alone would happily connect. A hostname that was private at creation can later
-   resolve publicly, or return a mix of private and public records, and OAE would then
+   resolve publicly, or return a mix of private and public records, and Legiara Mail would then
    transmit mail metadata over **plaintext HTTP across the public internet**. So when the
    scheme is `http`, delivery requires *all* resolved addresses to fall inside the permitted
    private ranges; anything else is `refused`. For `https` this extra check is unnecessary,
@@ -1983,7 +1984,7 @@ document-fetch wrapper (`oauth-cimd.ts:526`, `:543`), promoted into shared polic
 A 3xx response is a **permanent** failure (§8.2).
 
 Following a redirect re-enters DNS resolution on a new host that was never validated,
-which is a complete bypass of §9.3 in one hop. It also lets a public endpoint bounce OAE
+which is a complete bypass of §9.3 in one hop. It also lets a public endpoint bounce Legiara Mail
 into the internal network. If redirect support is ever added, each hop must be
 independently re-validated and re-pinned, and the hop count bounded; that is a separate
 design decision, not a flag.
@@ -2002,10 +2003,10 @@ design decision, not a flag.
 
 ### 9.6 The compose-internal threat, concretely
 
-OAE ships `compose.yaml` and `compose.api-only.yaml`, and ntfy is reached at
+Legiara Mail ships `compose.yaml` and `compose.api-only.yaml`, and ntfy is reached at
 `NTFY_INTERNAL_URL` (default `http://ntfy`) — a Docker service name resolving to a
 private address on the compose network. Without §9.2–§9.3, an actor holding **any**
-identity-scoped token could register `http://ntfy/<topic>` and make the OAE process issue
+identity-scoped token could register `http://ntfy/<topic>` and make the Legiara Mail process issue
 requests into the internal network with the process's own network position: reaching ntfy,
 the mail server's management interfaces, or anything else on that network.
 
@@ -2016,7 +2017,7 @@ as a worked example.
 
 ### 9.7 Egress amplification
 
-OAE must not be usable as a DDoS reflector or a port scanner:
+Legiara Mail must not be usable as a DDoS reflector or a port scanner:
 
 - Response reads capped at `WEBHOOK_RESPONSE_MAX_BYTES` (§6.6) and discarded.
 - **An absolute wall-clock deadline per attempt, independent of socket activity.** This is
@@ -2026,7 +2027,7 @@ OAE must not be usable as a DDoS reflector or a port scanner:
   response byte just before each idle expiry never triggers it and can hold a delivery slot
   for hours while staying under the byte cap. Enough such endpoints pin the entire
   instance-wide pool (§8.7) and starve every other subscription — a denial of service against
-  OAE's own push subsystem, mounted by a URL someone registered. Webhook delivery therefore
+  Legiara Mail's own push subsystem, mounted by a URL someone registered. Webhook delivery therefore
   carries an independent timer that destroys the request at `WEBHOOK_DELIVERY_TIMEOUT_MS`
   after the attempt **starts**, regardless of activity, in addition to any inactivity timeout.
   PR 1's generalization of the fetcher (§15) must add it; this is the one capability the
@@ -2151,7 +2152,7 @@ Create request:
 ```json
 {
   "url": "https://consumer.example.com/hooks/oae",
-  "address": "postmaster@openagent.email",
+  "address": "postmaster@legiara.example",
   "events": ["mail.received", "approval.requested"],
   "contentScope": "metadata",
   "description": "postmaster wake-up + approval paging"
@@ -2164,7 +2165,7 @@ Create response (`201`):
 {
   "id": "whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
   "url": "https://consumer.example.com/hooks/oae",
-  "address": "postmaster@openagent.email",
+  "address": "postmaster@legiara.example",
   "events": ["mail.received", "approval.requested"],
   "contentScope": "metadata",
   "description": "postmaster wake-up + approval paging",
@@ -2179,7 +2180,7 @@ Create response (`201`):
 
 `GET` responses replace `secret` with `secretPrefix` only. The prefix exists so an
 operator can tell two endpoints apart in a list and correlate with their own secret store
-without OAE keeping the plaintext (§12.1).
+without Legiara Mail keeping the plaintext (§12.1).
 
 Error codes, following the existing snake_case convention:
 
@@ -2299,7 +2300,7 @@ The distinction is available one level up: `TokenAttribution` (`auth.ts:45-48`) 
 > three, at any `contentScope`.
 >
 > This is the axis R48's fix got wrong, and the reason is worth stating because it generalizes:
-> scoping by address plus `contentScope` bounds **confidentiality** — what OAE will disclose
+> scoping by address plus `contentScope` bounds **confidentiality** — what Legiara Mail will disclose
 > about a mailbox. It says nothing about **integrity** — who may act on a delivery channel
 > pointed at a third party. An admin creating a `metadata` subscription for an agent's address
 > is the ordinary postmaster setup, and the agent's token can already read that subscription's
@@ -2449,7 +2450,7 @@ because it is a security event rather than a delivery outcome, and it is rare by
 it disables the endpoint immediately (§8.5), so it cannot recur at volume for one subscription.
 
 `webhook.ssrf_refused` is the one that matters for security review: it is the signal that
-someone tried to point OAE at an internal address. When triggered in the context of an HTTP request
+someone tried to point Legiara Mail at an internal address. When triggered in the context of an HTTP request
 (such as `POST /v1/webhooks/:id/test`), it carries `address` and `ip` (client IP via `clientIp(c)`).
 For asynchronous background deliveries where there is no HTTP client context, `ip` is omitted (`null`/undefined, Item 3),
 and target internals are never leaked.
@@ -2506,7 +2507,7 @@ and human-verification channels, deny-by-default for OAuth tickets*.
 
 **Why `mail_webhook_create` is `critical` and not `contained`.** `mail_send` is `contained`
 because it is a single outbound act. Creating a webhook is worse in kind: it installs a
-**persistent** egress target that OAE will connect to on every future mail, at a URL the
+**persistent** egress target that Legiara Mail will connect to on every future mail, at a URL the
 caller chose. That is closer to `mail_new_identity` (which mints a lasting credential) than
 to `mail_send`. The practical consequence is the one that matters — under the repo's
 existing tier policy, `critical` is deny-by-default for OAuth-derived tokens, so an agent
@@ -2627,8 +2628,8 @@ The two mechanisms have **opposite reachability requirements**:
 
 | | `mail_wait_for` | webhook |
 | --- | --- | --- |
-| Who initiates | consumer | OAE |
-| Who must be reachable from the internet | **OAE only** | **OAE and the consumer** |
+| Who initiates | consumer | Legiara Mail |
+| Who must be reachable from the internet | **Legiara Mail only** | **Legiara Mail and the consumer** |
 | Works for an agent on a laptop / behind NAT / in CI | yes | **no** |
 | Works with no long-lived agent process | no | **yes** |
 | Latency to notification | up to the poll interval | one round trip |
@@ -2637,8 +2638,8 @@ The two mechanisms have **opposite reachability requirements**:
 | Delivers content in the response | yes, full detail | no, bounded + refetch |
 
 The row that decides the relationship is the second one. **Webhooks require the consumer
-to be publicly addressable; long-polling requires only that OAE is.** A large fraction of
-real OAE agents — a developer's laptop, a CI job, an agent behind carrier NAT, a
+to be publicly addressable; long-polling requires only that Legiara Mail is.** A large fraction of
+real Legiara Mail agents — a developer's laptop, a CI job, an agent behind carrier NAT, a
 `localhost` MCP client — can never receive a webhook. Deprecating long-polling would
 delete those users.
 
@@ -2951,7 +2952,7 @@ includes `overlapUntil` and the new `epoch` so the operator knows the deadline. 
 that times out after a *successful* rotation and retries the POST cannot be distinguished
 from an operator intentionally rotating twice, and "the operation must be idempotent" does
 not by itself prevent a second epoch increment and a second, different secret being returned
-— which would leave the consumer holding a key OAE no longer signs with. So the contract is
+— which would leave the consumer holding a key Legiara Mail no longer signs with. So the contract is
 concrete:
 
 > `POST /v1/webhooks/:id/rotate` accepts an optional `Idempotency-Key` header (opaque
@@ -3011,7 +3012,7 @@ Rotation writes an audit event in all cases, including the 409.
   postmaster-wake-up setup — and under the address-only rule the agent's own identity token
   could then re-display that subscription's live signing key. It can already read the
   subscription's `url` from `GET /v1/webhooks/:id` (§10.3). Key plus URL is enough to **forge
-  deliveries the consumer will verify as authentic**: `metadata` scope limits what OAE will
+  deliveries the consumer will verify as authentic**: `metadata` scope limits what Legiara Mail will
   *disclose*, but it does nothing to protect the *integrity* of what the consumer receives.
   Confidentiality scoping was the wrong axis; ownership is the right one.
 
@@ -3041,7 +3042,7 @@ Rotation writes an audit event in all cases, including the 409.
 | SSRF to cloud metadata / internal services | shared `net.ts` policy, always-block ranges | 9.2 |
 | DNS rebinding between validation and connect | re-validate every attempt + connect-time address pinning | 9.3 |
 | Redirect-based SSRF bypass | never follow redirects; 3xx is permanent failure | 9.4 |
-| OAE used as a DDoS reflector or port scanner | response cap, concurrency caps, circuit breaker, registration rate limit, no retry on `refused` | 9.7, 8.5 |
+| Legiara Mail used as a DDoS reflector or port scanner | response cap, concurrency caps, circuit breaker, registration rate limit, no retry on `refused` | 9.7, 8.5 |
 | Mail content exfiltrated via a stolen identity token | `metadata`-only for identity tokens; `preview` requires admin; full bodies never included | 6.4 |
 | Webhook secret becomes a mail-content credential | It cannot: full content requires an API token via refetch | 4.2, 6.4 |
 | Plaintext secret at rest | Derived keys; nothing secret persisted | 12.1 |
@@ -3067,10 +3068,10 @@ Recorded so nobody discovers it later as a surprise:
   admin-only.
 - **Availability.** Webhooks are best-effort. An agent that must not miss mail uses the
   cursor + list API to catch up (§8.4). This RFC does not make webhooks a reliable queue.
-- **Use of OAE's egress IP to probe *public* hosts.** The SSRF policy (§9) keeps internal
+- **Use of Legiara Mail's egress IP to probe *public* hosts.** The SSRF policy (§9) keeps internal
   addresses out of reach, and creation-time validation is DNS-only, so there is no
   connect-result oracle at registration. But `POST /v1/webhooks/:id/test` still lets a
-  stolen identity token make OAE originate connections to public hosts and observe
+  stolen identity token make Legiara Mail originate connections to public hosts and observe
   distinguishable outcomes and timings. The first draft accepted this with the mitigation
   named but unspecified; **it is now specified** — `WEBHOOK_RATE_TEST_PER_MIN = 3` triggers,
   per token, in a bucket separate from delivery and shared with creation-triggered pings
@@ -3078,7 +3079,7 @@ Recorded so nobody discovers it later as a surprise:
   **~9 connection attempts a minute per token**, not 3, and that is the number to reason
   about. It remains a poor scanning primitive — under 13 000 a day, public hosts only, with
   the SSRF policy keeping internal addresses out of reach. What is accepted is those nine:
-  OAE cannot distinguish an operator legitimately testing an endpoint from a token holder
+  Legiara Mail cannot distinguish an operator legitimately testing an endpoint from a token holder
   probing one.
 - **A lost `approval.requested` leaves a human unpaged about a deadline nobody will
   materialize.** The task producer has no watermark, so a crash between writing the approval
@@ -3087,7 +3088,7 @@ Recorded so nobody discovers it later as a surprise:
   unanswered. Accepted for v1 under the weak restart semantics D7 approved; the reaper that
   `approval.expired` needs is also the fix for this, which is why §17 says the two should be
   designed together.
-- **Compromise of the OAE host.** If the host is compromised, the root secret and all
+- **Compromise of the Legiara Mail host.** If the host is compromised, the root secret and all
   derived keys are exposed. Same as every other secret in the repo.
 
 ---
@@ -3347,7 +3348,7 @@ perishable cases are already served early and the long tail only buys availabili
 rather than a redesign.
 
 **Q5 — Restart recovery.** Is "pending retries reconstructed from the delivery log, events
-emitted while down are lost" (§8.6) acceptable for v1, or must OAE re-walk the mailbox
+emitted while down are lost" (§8.6) acceptable for v1, or must Legiara Mail re-walk the mailbox
 from the last delivered cursor on boot and re-emit? The cursor in the payload (§3.7) makes
 the stronger version feasible. *Recommendation:* accept the weaker version for v1, because
 the stronger one needs a per-subscription durable "last delivered cursor" and a bounded
@@ -3359,7 +3360,7 @@ working production code for a feature that does not exist yet, and item 3 (per-s
 watermark advancement) is subtle. Who owns PR 2, and is it acceptable for it to land with
 no user-visible change?
 
-**Q7 — Multi-tenant hosted policy.** If OAE is ever hosted for multiple tenants, is
+**Q7 — Multi-tenant hosted policy.** If Legiara Mail is ever hosted for multiple tenants, is
 webhook egress allowed at all? Per-endpoint rate limits, subscription caps, and abuse
 surface all change shape on shared infrastructure, and `OAE_PUBLIC_EDGE=true` becomes the
 norm rather than the exception. #109 lists this as an open question; this RFC deliberately
@@ -3414,7 +3415,7 @@ depends on the hosted answer to Q7.
 documents replaying both (§4.3), and replaying a success is how an integrator tests their
 handler against a real payload without waiting for real mail. §10.3 currently scopes
 `redeliver` to dead letters. Extending it to successes is cheap (the log records both) but
-means OAE will re-send an event a consumer already processed, so it leans harder on the
+means Legiara Mail will re-send an event a consumer already processed, so it leans harder on the
 consumer's `id` dedupe. *Recommendation:* allow it, admin-only, and mark the resulting
 delivery as a replay in the log.
 
@@ -3447,7 +3448,7 @@ reach, and everything else is refused even for admin. *Recommendation:* ship the
 rule in v1 and add the allowlist only if an operator asks, since v1's escape hatch is off by
 default and the admin key is already the highest-trust credential on the instance.
 
-**Q19 — Should OAE enforce a minimum approval lifetime at creation?** §6.3 clamps
+**Q19 — Should Legiara Mail enforce a minimum approval lifetime at creation?** §6.3 clamps
 `expiresInSec` to a minimum of 0 and nulls it if the deadline has already passed, because
 `assertApprovalExpiryBound()` only requires the deadline to be later than the moment
 validation begins while `createApprovalTask()` writes durably before assigning `createdAt`
@@ -3610,11 +3611,11 @@ replay deliberately reuses the same `id` (§10.3). A **compliant** consumer ther
 the replay, so it cannot be a handler-testing mechanism. What replaying a success is actually
 for:
 
-1. **Verifying the OAE side end-to-end** — that the endpoint is still reachable, still
+1. **Verifying the Legiara Mail side end-to-end** — that the endpoint is still reachable, still
    verifying signatures, and still returning 2xx — without waiting for new mail. The operator
    learns the outcome from the log and `lastDelivery`, which is the real deliverable.
 2. **Re-driving a consumer that acknowledged but did not finish.** A handler that returned 200
-   and then crashed before persisting has, from OAE's perspective, succeeded. Replay is the
+   and then crashed before persisting has, from Legiara Mail's perspective, succeeded. Replay is the
    operator's tool for pushing it again; whether the consumer reprocesses is *its* dedupe
    policy's decision, and a consumer that wants to reprocess on replay must key on
    `X-OAE-Delivery` (per attempt) rather than `id` (per event) — which is exactly why §7.1 keeps
@@ -3678,16 +3679,16 @@ the specification of one.
 | --- | --- | --- | --- |
 | R12 | **The cursor paginates backwards.** `listMessagesPageWith()` filters with `isAfterCursor()`, selecting *older* mail (`imap.ts:632-636`, `:786-790`). The RFC's entire "push to wake, pull to read" catch-up path was built on passing the last delivered cursor back — which returns older mail and omits everything that arrived during the outage. | **P1 factual** | §3.7, §8.4, §15 PR 3 (re-scoped and re-rated medium) |
 | R13 | Told consumers to sort by `data.cursor`, but a `mail-cursor-v1` value is base64url JSON plus an HMAC and is **not** lexicographically sortable — it produces a wrong order that looks plausible. | P1 | §6.2 (new `uid` / `uidValidity`), §8.4, Appendix A |
-| R14 | Examples showed `messageId` as a UUID, but OAE message ids are decimal IMAP UIDs (`toDetail()` emits `String(uid)`), so the normative example would 404 against `GET /v1/messages/:id`. | P1 | §6.2, §6.4, §8.6 |
+| R14 | Examples showed `messageId` as a UUID, but Legiara Mail message ids are decimal IMAP UIDs (`toDetail()` emits `String(uid)`), so the normative example would 404 against `GET /v1/messages/:id`. | P1 | §6.2, §6.4, §8.6 |
 | R15 | **Identity token could redirect an admin's `preview` subscription** by changing only `url`, silently defeating the admin-only preview rule and opening a content-exfiltration channel. | **P1 security** | §10.4 Rule B |
 | R16 | OAuth exclusion covered only create and rotate; `bearerAuth` collapses OAuth to identity scope, so an OAuth token could still update a subscription or trigger probes via `test`. | **P1 security** | §10.4 Rule A |
 | R17 | With `WEBHOOK_ALLOW_PRIVATE_TARGETS=true`, every identity token could target RFC1918 / loopback / CGNAT / ULA — an internal-network oracle. | **P1 security** | §10.4 Rule C, §10.1 |
-| R18 | Delivery-time revalidation of an `http` target only reapplied the SSRF policy, under which **public** addresses are valid — a host private at creation could later resolve publicly and OAE would send metadata over plaintext internet HTTP. | **P1 security** | §9.3 step 5 |
+| R18 | Delivery-time revalidation of an `http` target only reapplied the SSRF policy, under which **public** addresses are valid — a host private at creation could later resolve publicly and Legiara Mail would send metadata over plaintext internet HTTP. | **P1 security** | §9.3 step 5 |
 | R19 | The shared transport's timeout is Node's **inactivity-based** `req.setTimeout()` (`oauth-cimd.ts:474-476`), so a slowloris endpoint dribbling bytes could hold a delivery slot for hours and pin the whole instance pool. | **P1 security** | §9.7, §15 PR 1 |
 | R20 | Creation-triggered pings were not charged to the probe bucket, so delete-and-recreate at the 10/min create rate yielded 10+ probes/min with observable feedback — bounding only `/test` bounded nothing. | P1 | §8.7, §9.7, §12.5 |
 | R21 | Deleting an identity left its subscriptions behind; recreating the address resumed the old callback, a durable exfiltration channel outliving its credential. | P1 | §10.5 |
 | R22 | Full jitter on every gap made the published 72 h horizon an upper bound rather than a promise, quietly weakening the outage coverage D2 bought. | P1 | §8.3 |
-| R23 | OAE's own rate-limit denial was unclassified; charging it as a failure would let a busy mailbox disable its own healthy endpoint. | P1 | §8.2 (new `deferred` outcome) |
+| R23 | Legiara Mail's own rate-limit denial was unclassified; charging it as a failure would let a busy mailbox disable its own healthy endpoint. | P1 | §8.2 (new `deferred` outcome) |
 | R24 | No durable record existed for a queued-but-unattempted event, so a saturated pool lost events precisely under burst load. | P1 | §8.6 (`pending` outcome) |
 | R25 | Reconstruction grouped by `(webhookId, eventId)`, collapsing manual replays into the original run and discarding a replay's pending retry in favour of an older success. | P1 | §8.6 (`runId`) |
 | R26 | Root-secret rotation claimed an overlap it could not deliver: after restart only the new root exists, so `epoch - 1` derives a key nobody ever used. | P1 | §12.2, §10.1 (`WEBHOOK_SIGNING_SECRET_PREVIOUS`) |

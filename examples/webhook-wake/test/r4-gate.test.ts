@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, symlinkSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -33,8 +34,8 @@ function fileBase(dir: string): FileConfig {
     routes: {
       canary: {
         subscriptionId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-        domain: 'openagent.email',
-        mailbox: 'alice@openagent.email',
+        domain: 'legiara.example',
+        mailbox: 'alice@legiara.example',
         secretFile: secret,
         terminal: 'term_examplecanary0001',
       },
@@ -145,7 +146,7 @@ describe('R4 reserved capacity across seats', () => {
           testRoute(),
           testRoute({
             routeKey: 'other',
-            mailbox: 'bob@openagent.email',
+            mailbox: 'bob@legiara.example',
             terminal: 'term_examplestale00002',
             subscriptionId: 'whk_bbbbbbbb-cccc-dddd-eeee-ffffffffffff',
           }),
@@ -171,7 +172,7 @@ describe('R4 reserved capacity across seats', () => {
       routeKey: 'other',
       body: mailBody({
         id: 'evt_bbbbbbbb-cccc-dddd-eeee-ffffffffffff',
-        data: { address: 'bob@openagent.email', messageId: '9' },
+        data: { address: 'bob@legiara.example', messageId: '9' },
       }),
     });
     expect(observe.status).toBe(503);

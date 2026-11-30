@@ -1,3 +1,4 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Operator guide
 
 [Back to README](../README.md)
@@ -17,8 +18,8 @@ proof the destination received a message.
 For a new checkout:
 
 ```bash
-git clone https://github.com/openagentemail/openagentemail.git
-cd openagentemail
+git clone https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail.git
+cd NeuroHolocron-Legiara-Mail
 cp .env.example .env
 chmod 600 .env
 # Edit the new .env privately and fill every required value before starting.
@@ -111,10 +112,10 @@ fallback or disable verification to fix an unrelated connection failure.
 
 Use [compose.api-only.yaml](../compose.api-only.yaml) with an existing provider's
 catch-all account and SMTP sender permissions. Read the
-[external-provider guide](https://openagent.email/docs/guides/external-mailserver/)
+[external-provider guide](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/operator-guide.md)
 and the [two-instance example](../README.md#using-your-own-mail-server).
 
-The standalone default Compose project is `openagentemail`. If a full stack shares
+The standalone default Compose project is `legiara-mail`. If a full stack shares
 the host, choose an explicitly different `-p` / `COMPOSE_PROJECT_NAME`. Each instance
 needs its own environment file, project, host port, volume, independently generated
 secrets and intended mailbox boundary. Container port 3100 is not the host
@@ -126,11 +127,11 @@ when relocating the example in a later change; do not remove the assertions.
 
 ## Multiple domains
 
-`DOMAIN` plus `EXTRA_DOMAINS` describes domains owned by one OAE instance. Explicit
+`DOMAIN` plus `EXTRA_DOMAINS` describes domains owned by one Legiara Mail instance. Explicit
 identities with the same localpart on different configured domains can coexist;
 the complete address must remain unique. Cross-domain local task participants still
 must be known identities in that instance. This is not federation with arbitrary
-external OAE deployments.
+external Legiara Mail deployments.
 
 The API recognizing an additional domain does not create its catch-all route, DNS,
 DKIM records or certificates. The deployment automation still primarily configures
@@ -209,7 +210,7 @@ access, retention, aliases and forwarding remain operator/MTA responsibilities.
 A same-domain archive is rejected: another alias in a shared catch-all is not an
 independent archive. For all-local visible recipients the archive receives exact
 MIME, including internal-message stamps. Do not treat this archive as an ordinary
-untrusted recipient or promise that self-hosting keeps that copy on the OAE host.
+untrusted recipient or promise that self-hosting keeps that copy on the Legiara Mail host.
 
 Every enabled archive requires an explicit high-entropy `TASK_SIGNING_SECRET` of at
 least 32 characters. Length checking does not prove entropy; generate a secret with

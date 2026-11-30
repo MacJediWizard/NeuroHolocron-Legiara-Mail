@@ -2,7 +2,7 @@
   "name": "@openagentemail/mcp",
   "version": "0.11.0",
   "mcpName": "io.github.openagentemail/mcp",
-  "description": "MCP server for openagent.email — self-hosted agent email, task handoffs, and approvals",
+  "description": "MCP server for Legiara Mail — self-hosted agent email, task handoffs, and approvals",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
@@ -31,11 +31,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openagentemail/openagentemail.git",
+    "url": "git+https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://openagent.email",
-  "bugs": "https://github.com/openagentemail/openagentemail/issues",
+  "homepage": "https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail",
+  "bugs": "https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/issues",
   "keywords": [
     "mcp",
     "model-context-protocol",

@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 // Development-only browser fixture for the built-in inbox UI.
 // Run from packages/api: npx -y bun@1.2.21 run dev/preview.ts
 process.env.DOMAIN ??= 'preview.test';
@@ -283,7 +284,7 @@ function buildPreviewNotifyMessages(topic: string, since?: string): PreviewNotif
       {
         id: 'preview-n5',
         time: now - 120,
-        title: 'openagent.email new mail',
+        title: 'Legiara Mail new mail',
         message: 'fox@preview.test received new email',
         priority: 3,
         tags: ['email'],

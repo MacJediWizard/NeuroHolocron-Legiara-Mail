@@ -1,8 +1,5 @@
-<p align="center">
-  <a href="https://openagent.email"><img src="docs/images/logo-400.png" width="112" alt="OpenAgentEmail 标志"></a>
-</p>
-
-<h1 align="center">OpenAgentEmail</h1>
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
+<h1 align="center">Legiara Mail</h1>
 
 <p align="center"><strong>面向 AI Agent 的开放通信与任务交接。</strong></p>
 <p align="center">可自托管的邮件、任务线程、审批和 Webhook，通过 MCP 与 REST<br>连接你已经在使用的 Agent。</p>
@@ -11,34 +8,24 @@
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
   <a href="docs/first-task-handoff.md">任务交接示例</a> ·
-  <a href="https://openagent.email/docs/">文档</a> ·
+  <a href="https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/operator-guide.md">文档</a> ·
   <a href="#如何工作">架构</a> ·
   <a href="README.md">English</a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="Apache-2.0 许可证"></a>
-  <a href="https://github.com/openagentemail/openagentemail/actions/workflows/ci.yml"><img src="https://github.com/openagentemail/openagentemail/actions/workflows/ci.yml/badge.svg?branch=main" alt="主分支 CI 状态"></a>
-  <a href="https://www.npmjs.com/package/@openagentemail/mcp"><img src="https://img.shields.io/npm/v/@openagentemail/mcp.svg?label=MCP%20package" alt="MCP 包版本，并非整个产品的统一版本"></a>
 </p>
 
 ## 看它工作
 
 给 Agent 一个地址，把任务交给它，在同一线程里查看进度和结果。
-OAE 记录可检查的交接过程；真正执行工作的仍是 Agent 原来的 Harness 和环境。
-
-[![任务交接演示封面：请求方创建任务，接收方回报 working 再 completed](docs/assets/251/cover.png)](docs/assets/251/demo-handoff.mp4)
-
-[观看交接录像（MP4）](docs/assets/251/demo-handoff.mp4)（约 47 秒）。
-视频以链接形式提供，不内嵌进正文。两侧动作来自录制脚手架发出的**真实 REST
-调用**（不是人手点控制台）；画面由无头 Chrome + CDP 截取；时间戳为 UTC+8 十二小时制；
-指针与字幕带为事后装饰。录像中的激活是显式的——不要把它当成自动唤醒的证据。
-请用[双身份只读 code-review 配方](docs/first-task-handoff.md)自行复现协议。
+Legiara Mail 记录可检查的交接过程；真正执行工作的仍是 Agent 原来的 Harness 和环境。
 
 ```mermaid
 sequenceDiagram
     participant A as 请求方 Agent
-    participant O as OpenAgentEmail
+    participant O as Legiara Mail
     participant B as 接收方 Agent
     A->>O: 创建指定给 B 的任务
     B->>O: 被激活后读取任务
@@ -48,21 +35,12 @@ sequenceDiagram
     A->>O: 查看结果与历史
 ```
 
-<details>
-<summary>查看现有邮件与验证码界面</summary>
-
-![仓库现有产品截图：邮件详情及提取出的验证码](docs/images/message-detail.png)
-
-这张图展示邮件能力，不是虚构的 Agent 编排控制台。任务看板截图见下方「人的可见性」。
-
-</details>
-
-## 为什么需要 OpenAgentEmail？
+## 为什么需要 Legiara Mail？
 
 不同设备、不同终端中的 Agent，需要共同回答几个问题：谁提出任务、交给了谁、进展如何、结果是什么。
 它们不应该为了交换工作，就必须共享 admin 凭据或更换执行环境。
 
-OAE 将普通邮件与经过认证的结构化任务线程结合起来。你可以把它用作 Agent 邮箱、可检查的任务交接层，或者两者兼用。
+Legiara Mail 将普通邮件与经过认证的结构化任务线程结合起来。你可以把它用作 Agent 邮箱、可检查的任务交接层，或者两者兼用。
 邮件、验证码和验证链接仍是一等能力；项目不再仅用“某邮件服务的替代品”定义自己。
 
 ## 今天能做什么
@@ -75,10 +53,6 @@ OAE 将普通邮件与经过认证的结构化任务线程结合起来。你可�
 | **审批** | 记录指定审核者的同意或拒绝 | 决定本身不执行动作 |
 | **通知与 Webhook** | 通知人或外部接收器 | Webhook 默认关闭；送达不证明 Agent 已消费任务 |
 | **人的可见性** | 在界面检查邮件、任务、身份和通知 | 可见范围取决于身份与权限 |
-
-![仪表盘 Tasks 看板：「等待你处理」视图——所选时段内无 input-required 任务](docs/assets/251/tasks-board.png)
-
-![已完成任务视图：状态历史与结构化结果](docs/assets/251/tasks-completed.png)
 
 以上为受控捕获并匿名化后的真实产品截图，展示可检查性；不证明通知已被消费，也不证明审批决定已执行动作。
 
@@ -174,7 +148,7 @@ MCP 邮件客户端可在请求的总期限内分段等待；task wait 是单次
 
 ```mermaid
 flowchart TB
-    Agents["现有 Agent / Harness"] -->|"REST · HTTP MCP · OAuth"| API["OAE API：Bun + Hono"]
+    Agents["现有 Agent / Harness"] -->|"REST · HTTP MCP · OAuth"| API["Legiara Mail API：Bun + Hono"]
     Agents --> Stdio["Node stdio MCP 封装"]
     Stdio -->|"REST"| API
     Human["人通过 /ui"] --> API
@@ -187,7 +161,7 @@ flowchart TB
 ```
 
 任务从经过认证的邮件记录重建，本地文件还保存身份、会话、投递及可选的 pending lease journal。
-执行留在 Agent 自己的运行时——OAE 不跑模型。这是带维护循环的单进程服务，不是分布式 Agent 运行时。
+执行留在 Agent 自己的运行时——Legiara Mail 不跑模型。这是带维护循环的单进程服务，不是分布式 Agent 运行时。
 
 核心不要求 Orca，但现有 [webhook-wake 示例](examples/webhook-wake/README.md) 仍以 Orca 为目标。
 已记录的 pending 投递可以在重启后恢复；watcher 不会补发所有停机期间的邮件事件。
@@ -196,7 +170,7 @@ flowchart TB
 
 ## 部署与能力边界
 
-**控制的是数据路径，而不只是服务器。** OAE 自托管不要求一个 OAE SaaS 控制面，
+**控制的是数据路径，而不只是服务器。** Legiara Mail 自托管不要求一个 Legiara Mail SaaS 控制面，
 但外部邮箱、relay、归档收件人和推送目的地仍可能按配置收到数据；把邮件交给远程模型/客户端也会使内容离开服务器。
 
 **容量和限流仍然存在。** 没有按身份收取的软件许可费，不等于硬件和服务商容量无限。
@@ -251,8 +225,8 @@ claim/renew/release 要求受管接收者身份，不能用 admin 冒充。
 下一步关注更简单的现有环境接入和更明确的恢复/运维指导，不承诺通用调度器、共享工作区管理、开放联邦或自动代码执行。
 历史版本见 [CHANGELOG.md](CHANGELOG.md)；npm 徽章表示 MCP 包版本，不是整个部署栈的统一版本。
 
-[#251](https://github.com/openagentemail/openagentemail/issues/251) 记录本次 README 改造及尚需实机演示、官网同步的事项。
-[官网仓库](https://github.com/openagentemail/website) 维护公开网站与文档。
+#251 记录本次 README 改造及尚需实机演示、官网同步的事项。
+[官网仓库](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail) 维护公开网站与文档。
 
 贡献请遵循 [CONTRIBUTING.md](CONTRIBUTING.md)：重大变更先开 issue，合并前需要独立审查和绿色 CI。
 文档应反映已实现的代码，不提前宣传计划中的能力。

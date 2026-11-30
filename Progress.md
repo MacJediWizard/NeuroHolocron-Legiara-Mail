@@ -1,3 +1,4 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Progress · 客户端 Message 补上 messageId / references
 
 ## 2026-10-28 · fix(mcp) 详情类型
@@ -154,7 +155,7 @@
 ### 我们实现了哪些功能？
 1. **P1-1**：废弃 `applyI18nLiteralReplacements` 全局子串替换；壳层改为 `SHELL_HTML_TEMPLATE` 键槽 `{{key}}` + `fillI18nSlots`；connect 同模板；en 填充 ≡ 历史 UI_HTML 逐字节。
 2. **P1-2**：connect/Overview/Tasks/inbox/notifications 等剩余可见字面量收尾迁移；agent 粘贴指令/配置体显式 allowlist；完备性测试扫描「字典值全等裸字面量 − allowlist」，红证 `Copy setup`。
-3. Codex 反例断言：mock 含 `Open` / `notice warning` 不得污染 `OpenAgent.email` / `class="notice warning"`。
+3. Codex 反例断言：mock 含 `Open` / `notice warning` 不得污染 `Legiara Mail` / `class="notice warning"`。
 
 ### 我们遇到了哪些错误？
 1. connect 地标正则 `\s*` 吞掉前导换行 → en 字节偏离。
@@ -509,7 +510,7 @@
 - 开工基线 origin/main：`07c75461`
 - 分支：`w137b2-console-locales`
 - HEAD：`fc371bcb053eba61f3501049e3c0a09fad2d2819`
-- PR：https://github.com/openagentemail/openagentemail/pull/306
+- PR：upstream #306
 - 材料：`/home/ops/materials/137-b2/`
 - subagent：`70cd1a41-1e16-42d7-b099-9b950aec1491` PASS（P1 From/To 已修）
 - >600 行预授权：总裁定 #4241
@@ -583,7 +584,7 @@
 ### 基线与证据
 - Baseline：`b4fb884147f8613c2f858e9d1e726daa732e3fbd`
 - HEAD：`7de6e009c057e7af0142d36741a25aaa587e4ecd`（rebase 到 `c756ee2` 后；此前 `7fbb2e94` 系 rebase 前旧 sha，已废弃仅存历史）
-- PR：https://github.com/openagentemail/openagentemail/pull/307
+- PR：upstream #307
 - 测试：api 1933p/9s/#206 flake 复跑绿；mcp 48p/0f
 - Subagent：`b2a13616-dafb-4779-bc2c-078ebdf62d95` → `~/.cursor/projects/home-ops-orca-workspaces-openagentemail-w251/agent-transcripts/b2a13616-dafb-4779-bc2c-078ebdf62d95/`
 
@@ -608,7 +609,7 @@
 ### 基线与证据
 - Baseline：`6dc4368`（origin/main）
 - HEAD：`3da97f9f87f9daaa8074adeb3e2eca2c323453f0`
-- PR：https://github.com/openagentemail/openagentemail/pull/309
+- PR：upstream #309
 - Subagent：`2d66df28-0749-4696-8e77-efa904018ee3` → `~/.cursor/projects/home-ops-orca-workspaces-openagentemail-w305/agent-transcripts/2d66df28-0749-4696-8e77-efa904018ee3/2d66df28-0749-4696-8e77-efa904018ee3.jsonl`
 - 完工报：`/home/ops/materials/305/completion.md`
 
@@ -798,7 +799,7 @@ N/A。聚焦 **48 pass**；api **1982p/9s/0f**；mcp **48p**。
 
 ### 交付钉（完工后补）
 - HEAD：`d0949bae8500e1301b755bcd5a3b8ff19d01d838`
-- PR：https://github.com/openagentemail/openagentemail/pull/310
+- PR：upstream #310
 - Subagent：`b9d1edb7-1a76-4ed0-ab9c-bc4ba71ad000` → PASS（R0 七点）
 - completion：`/home/ops/materials/289-290-302/completion.md`
 
@@ -949,7 +950,7 @@ N/A。
 
 ### 基线与证据
 - 基线 main：`da9343ca` · HEAD：`98d023814425b2cc9464bd0bbd7880704dfd1c92`
-- 分支：`tizerluo/w308` · PR：https://github.com/openagentemail/openagentemail/pull/318
+- 分支：`tizerluo/w308` · PR：upstream #318
 - focused：6 pass（308）；305+m2+core 回归绿；R12 适配后绿
 - mcp：48 pass / 0 fail
 - api 全量：2044 pass / 9 skip / 1 fail（list-rate isolate flake；隔离 5 pass）
@@ -978,7 +979,7 @@ N/A。
 - mcp：48 pass
 - Subagent：`ca06a22d-e089-478d-8680-8390f889f051` → PASS
 - completion：`/home/ops/materials/308/completion-r1.md`
-- PR：https://github.com/openagentemail/openagentemail/pull/318
+- PR：upstream #318
 
 ## 2026-09-22 · w308 R1.1（fox #4428 附则收口）
 
@@ -1102,7 +1103,7 @@ N/A。
 ## 2026-09-22 · w330 收尾（自审 + PR）
 
 ### 我们实现了哪些功能？
-1. PR #334 已开（未合并）：https://github.com/openagentemail/openagentemail/pull/334
+1. PR #334 已开（未合并）：upstream #334
 2. #330 issue 已贴矩阵摘要 + 证据路径。
 3. 完工件：`/home/ops/materials/330/completion.md`（矩阵 + website 逐字表 + 证据 sha256）。
 

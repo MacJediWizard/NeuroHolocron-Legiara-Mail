@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -98,8 +99,8 @@ describe('R5 dirsync readiness inspect', () => {
 
 describe('R5 mailbox local dots and producer domain', () => {
   test('rejects leading consecutive and domain double-dot; localhost stays valid', () => {
-    expect(isMailbox('alice@openagent.email')).toBe(true);
-    expect(isMailbox('alice.bob+tag@openagent.email')).toBe(true);
+    expect(isMailbox('alice@legiara.example')).toBe(true);
+    expect(isMailbox('alice.bob+tag@legiara.example')).toBe(true);
     expect(isMailbox('alice@localhost')).toBe(true);
     expect(isDomain('localhost')).toBe(true);
     expect(isMailbox('.alice@example.com')).toBe(false);

@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { describe, expect, mock, test } from 'bun:test';
 import type { Auth } from '../src/lib/auth.ts';
 import type { MessageDetail } from '../src/lib/imap.ts';
@@ -79,7 +80,7 @@ describe('/ui/frame isolation response', () => {
     const missing = await getFrame(unauthenticated.app);
     expect(missing.status).toBe(401);
     expectFrameSecurityHeaders(missing);
-    expect(await missing.text()).toContain('OpenAgent Inbox');
+    expect(await missing.text()).toContain('Legiara Mail Inbox');
 
     const scoped = frameApp({ kind: 'identity', address: 'fox@test.example' });
     const denied = await getFrame(scoped.app, scoped.cookie, 'owl@test.example');
@@ -102,7 +103,7 @@ describe('/ui/frame isolation response', () => {
     const noHtml = await getFrame(app, cookie);
     expect(noHtml.status).toBe(404);
     expectFrameSecurityHeaders(noHtml);
-    expect(await noHtml.text()).toContain('OpenAgent Inbox');
+    expect(await noHtml.text()).toContain('Legiara Mail Inbox');
   });
 
   test('missing, oversized, malformed and parser-failed messages never expose raw HTML', async () => {
@@ -147,7 +148,7 @@ describe('/ui/frame isolation response', () => {
       expect(response.status).toBe(testCase.status);
       expectFrameSecurityHeaders(response);
       expect(body).not.toContain(testCase.forbidden);
-      expect(body).toContain('OpenAgent Inbox');
+      expect(body).toContain('Legiara Mail Inbox');
     }
   });
 
