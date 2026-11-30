@@ -1,0 +1,43 @@
+# Shadow-mode overlay for compose.api-only.yaml: agents read and exchange mail, nothing leaves.
+#   COMPOSE_FILE=compose.api-only.yaml:deploy/legiara-shadow/compose.shadow.yaml  (in .env)
+#
+# The API's SMTP is pinned to the send guard below, whatever .env says. The guard files mail
+# for agent addresses straight into the catch-all INBOX and refuses every other recipient.
+# Sending to the outside is a deliberate edit to this file, reviewed in a pull request.
+
+services:
+  api:
+    environment:
+      SMTP_HOST: send-guard
+      SMTP_PORT: "2525"
+      SMTP_USER: shadow
+      SMTP_PASS: shadow
+      ALWAYS_BCC: ""
+      WEBHOOKS_ENABLED: "false"
+      FORWARDING_ENABLED: "false"
+    depends_on:
+      send-guard:
+        condition: service_started
+
+  send-guard:
+    build: ./deploy/legiara-shadow/send-guard
+    image: legiara-mail-send-guard:local
+    restart: unless-stopped
+    read_only: true
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 256m
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+      EXTRA_DOMAINS: ${EXTRA_DOMAINS:-}
+      IMAP_HOST: ${IMAP_HOST:?Set IMAP_HOST in .env}
+      IMAP_PORT: ${IMAP_PORT:?Set IMAP_PORT in .env}
+      IMAP_TLS: ${IMAP_TLS:-true}
+      IMAP_TLS_REJECT_UNAUTHORIZED: ${IMAP_TLS_REJECT_UNAUTHORIZED:-true}
+      IMAP_USER: ${IMAP_USER:?Set IMAP_USER in .env}
+      IMAP_PASS: ${IMAP_PASS:?Set IMAP_PASS in .env}
+    # No published port: only the API reaches it, on the project network.
