@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# openagent.email — deliverability doctor.
+# Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
+# Legiara Mail — deliverability doctor.
 #
 # Checks everything that decides whether your agents' mail actually lands in
 # an inbox, and prints PASS / WARN / FAIL with a fix hint for each item.
@@ -90,7 +91,7 @@ fi
 reverse_ip() { echo "$1" | awk -F. '{print $4"."$3"."$2"."$1}'; }
 
 echo ""
-echo "openagent.email doctor — ${DOMAIN} (${MAIL_HOST}${SERVER_IP:+, ${SERVER_IP}})"
+echo "Legiara Mail doctor — ${DOMAIN} (${MAIL_HOST}${SERVER_IP:+, ${SERVER_IP}})"
 echo "──────────────────────────────────────────────────────────────"
 
 # ── 1. MX ────────────────────────────────────────────────────────────────────

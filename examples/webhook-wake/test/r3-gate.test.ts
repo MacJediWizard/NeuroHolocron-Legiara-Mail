@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -29,14 +30,14 @@ afterEach(async () => {
   while (receivers.length) await receivers.pop()!.close();
 });
 
-function fileBase(dir: string, domain = 'openagent.email'): FileConfig {
+function fileBase(dir: string, domain = 'legiara.example'): FileConfig {
   const secret = writeSecretFile(dir, 'ok.whs', FIXTURE_SECRET);
   return {
     routes: {
       canary: {
         subscriptionId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
         domain,
-        mailbox: 'alice@openagent.email',
+        mailbox: 'alice@legiara.example',
         secretFile: secret,
         terminal: 'term_examplecanary0001',
       },
@@ -143,7 +144,7 @@ describe('R3 readiness store inspect', () => {
 describe('R3 producer-compatible domains', () => {
   test('localhost is accepted; mailbox rules stay strict', () => {
     expect(isDomain('localhost')).toBe(true);
-    expect(isDomain('openagent.email')).toBe(true);
+    expect(isDomain('legiara.example')).toBe(true);
     expect(isDomain('')).toBe(false);
     expect(isDomain('a..b')).toBe(false);
     expect(isDomain('-bad.example')).toBe(false);
@@ -269,7 +270,7 @@ describe('R3 alert coalescing and timeout response', () => {
     receivers.push(receiver);
     for (let i = 0; i < 4; i += 1) {
       const posted = await postHook(receiver, {
-        body: mailBody({ data: { address: 'eve@openagent.email', messageId: '123' } }),
+        body: mailBody({ data: { address: 'eve@legiara.example', messageId: '123' } }),
       });
       expect(posted.status).toBe(503);
     }

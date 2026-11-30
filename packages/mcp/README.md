@@ -1,16 +1,17 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # @openagentemail/mcp
 
 **Email, task handoffs, approvals and webhook tools for the agents you already use.**
 
-This package is the **stdio MCP wrapper** for [OpenAgentEmail](https://openagent.email).
+This package is the **stdio MCP wrapper** for [Legiara Mail](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail).
 It shares tool registration and the REST client with the API's `packages/api/src/mcp/`;
 it does not run a mailserver, an Agent runtime or a job scheduler. The separately
 hosted API runs on Bun + Hono. The published stdio client requires **Node.js 20+**.
 
 Clients supporting remote MCP can connect directly to the instance's HTTPS `/mcp`
 endpoint without this package. See the
-[client guide](https://openagent.email/docs/reference/mcp-clients/).
-The npm version identifies this package, not a unified OAE deployment version.
+[client guide](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/mcp-clients.md).
+The npm version identifies this package, not a unified Legiara Mail deployment version.
 
 ## Configuration
 
@@ -72,7 +73,7 @@ source checkout, `bun run /path/to/openagentemail/packages/mcp/src/main.ts` is a
 alternative to the published package; that development path requires Bun.
 
 For Claude Desktop, Cursor, Kimi Code and remote HTTP MCP setup, use the
-[per-client guide](https://openagent.email/docs/reference/mcp-clients/).
+[per-client guide](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/mcp-clients.md).
 A supported connection method is not a promise that an idle GUI/TUI can be woken by
 an external system, nor an endorsement by the client vendor.
 
@@ -199,7 +200,7 @@ rebuild. Leases do not undo external effects and do not guarantee exactly-once w
 - Even with journal off, `claim` returns **409 `lease_overlay_pending_index`** while a fresh (`≤15 min`) `release`/`renew` is SMTP-accepted but not yet durable-indexed; retry after absorption. Permanently lost receipts age out after **15 minutes** (mirrors overlay bound) and claim proceeds (#308).
 
 Production expiry-audit emission remains hard-disabled. Read the
-[journal guide](https://github.com/openagentemail/openagentemail/blob/main/docs/task-lease-journal.md)
+[journal guide](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/task-lease-journal.md)
 before genuine first provision; it is not a wipe/recovery path. After a `claim_lost`
 tombstone exists, rolling back to an old reader is unsafe. Upgrade readers before
 turning on writes and preserve unresolved evidence.
@@ -228,7 +229,7 @@ OPENAGENTEMAIL_API_KEY=dev-key bun run src/main.ts
 
 The development key is a placeholder, not a valid deployment credential. The client
 connects lazily and reports API errors on tool use. See the repository's
-[contribution rules](https://github.com/openagentemail/openagentemail/blob/main/CONTRIBUTING.md)
+[contribution rules](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/CONTRIBUTING.md)
 for testing and independent-review requirements.
 
 Publication scripts (`check:approval-publication`, `sync:approval-publication`,
@@ -238,7 +239,7 @@ resolve that sibling source path. The published package already bundles the appr
 recipe and vectors, so package consumers do not need `packages/api`.
 
 Release history is recorded in
-[CHANGELOG.md](https://github.com/openagentemail/openagentemail/blob/main/CHANGELOG.md).
+[CHANGELOG.md](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/CHANGELOG.md).
 Older release notes below are historical, not a current support matrix.
 
 <details>

@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 process.env.DOMAIN = 'test.example';
 process.env.API_KEYS = 'admin-key';
 process.env.IMAP_USER = 'agent@test.example';
@@ -271,7 +272,7 @@ describe('mail-arrival notification watcher', () => {
         publish: async () => {
           publishAttempts += 1;
           delivered.push(41);
-          return { target: 'user', title: 'openagent.email new mail', level: 'urgent' };
+          return { target: 'user', title: 'Legiara Mail new mail', level: 'urgent' };
         },
       },
       watermark,
@@ -361,7 +362,7 @@ describe('mail-arrival notification watcher', () => {
             });
           }
           delivered.push(status);
-          return { target: 'user' as const, title: 'openagent.email new mail', level: 'urgent' as const };
+          return { target: 'user' as const, title: 'Legiara Mail new mail', level: 'urgent' as const };
         },
       };
 
@@ -411,7 +412,7 @@ describe('mail-arrival notification watcher', () => {
             });
           }
           delivered.push(status);
-          return { target: 'user' as const, title: 'openagent.email new mail', level: 'urgent' as const };
+          return { target: 'user' as const, title: 'Legiara Mail new mail', level: 'urgent' as const };
         },
       };
 
@@ -3336,7 +3337,7 @@ describe('mail-arrival notification watcher', () => {
     expect(calls).toHaveLength(1);
     const body = calls[0].message as string;
     const tier3Budget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
     });
@@ -3441,7 +3442,7 @@ describe('mail-arrival notification watcher', () => {
     try {
       await new NtfyNotificationService().publish({
         target: 'user',
-        title: 'openagent.email new mail',
+        title: 'Legiara Mail new mail',
         message: body,
         level: 'urgent',
         tags: ['email'],
@@ -3486,7 +3487,7 @@ describe('mail-arrival notification watcher', () => {
     expect(body).not.toMatch(/https:\/\/example\.com\/verify[^\n]*…/);
     expect(body).not.toMatch(/\(\+\d+ more links/);
     const noClickBudget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
     });
@@ -3526,7 +3527,7 @@ describe('mail-arrival notification watcher', () => {
     expect(body).not.toMatch(/https:\/\/example\.com\/verify[^\n]*…/);
     expect(body).toMatch(/\(\+1 more links, open the dashboard to view\)/);
     const noClickBudget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
     });
@@ -3568,13 +3569,13 @@ describe('mail-arrival notification watcher', () => {
     expect(longLink.length).toBe(3483);
 
     const withClickBudget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
       click: clickUrl,
     });
     const noClickBudget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
     });
@@ -3623,7 +3624,7 @@ describe('mail-arrival notification watcher', () => {
     expect(body).not.toMatch(/\(\+\d+ more links/);
     // Fits under with-click residual → no need for no-click packing.
     const withClickBudget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
       click: clickUrl,
@@ -3716,7 +3717,7 @@ describe('mail-arrival notification watcher', () => {
     });
 
     const tier3Budget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
     });

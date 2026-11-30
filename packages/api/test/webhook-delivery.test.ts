@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 process.env.DOMAIN = 'test.example';
 process.env.API_KEYS = 'test-key';
 process.env.IMAP_USER = 'agent@test.example';
@@ -290,7 +291,7 @@ describe('webhook-delivery: #294 retry horizon execute-before check (1b\')', () 
     try {
       const sub = createWebhookSubscription({
         url: `http://127.0.0.1:${server.port}/hook`,
-        address: 'owner@openagent.email',
+        address: 'owner@legiara.example',
         events: ['mail.received'],
         contentScope: 'metadata',
         privateTargetGranted: true,
@@ -343,7 +344,7 @@ describe('webhook-delivery: #294 retry horizon execute-before check (1b\')', () 
     try {
       const sub = createWebhookSubscription({
         url: `http://127.0.0.1:${server.port}/hook`,
-        address: 'owner@openagent.email',
+        address: 'owner@legiara.example',
         events: ['mail.received'],
         contentScope: 'metadata',
         privateTargetGranted: true,
@@ -385,7 +386,7 @@ describe('webhook-delivery: #294 retry horizon execute-before check (1b\')', () 
   test('#294 ③ horizon 超限路径：直打 retry_horizon_exceeded', async () => {
     const sub = createWebhookSubscription({
       url: 'https://294-horizon.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -430,7 +431,7 @@ describe('webhook-delivery: #294 retry horizon execute-before check (1b\')', () 
     try {
       const sub = createWebhookSubscription({
         url: `http://127.0.0.1:${server.port}/hook`,
-        address: 'owner@openagent.email',
+        address: 'owner@legiara.example',
         events: ['mail.received'],
         contentScope: 'metadata',
         privateTargetGranted: true,
@@ -473,7 +474,7 @@ describe('webhook-delivery: #294 retry horizon execute-before check (1b\')', () 
   test('#294 ⑤ 重排超窗：pool 饱和 rescheduleAt 越窗 → retry_horizon_exceeded', async () => {
     const sub = createWebhookSubscription({
       url: 'https://294-resched.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -879,7 +880,7 @@ describe('webhook-delivery: Payload Bounding & Drop Order (§6.6, §14 item 8)',
   const dummySub: WebhookSubscription = {
     id: 'whk_sub_1',
     url: 'https://consumer.example/hook',
-    address: 'postmaster@openagent.email',
+    address: 'postmaster@legiara.example',
     events: ['mail.received', 'approval.requested'],
     contentScope: 'metadata',
     description: 'test sub',
@@ -906,17 +907,17 @@ describe('webhook-delivery: Payload Bounding & Drop Order (§6.6, §14 item 8)',
       type: 'mail.received' as const,
       payloadVersion: 'v1' as const,
       createdAt: new Date().toISOString(),
-      domain: 'openagent.email',
+      domain: 'legiara.example',
     };
 
     const formatted = formatMailPayload(subPreview, envelope, {
-      address: 'postmaster@openagent.email',
+      address: 'postmaster@legiara.example',
       messageId: '100',
       uid: 100,
       uidValidity: 1,
       receivedAt: new Date().toISOString(),
       from: { address: 'sender@example.com', name: 'Sender' },
-      to: ['postmaster@openagent.email'],
+      to: ['postmaster@legiara.example'],
       cc: [],
       subject: 'Verification Code',
       sizeBytes: 1024,
@@ -950,17 +951,17 @@ describe('webhook-delivery: Payload Bounding & Drop Order (§6.6, §14 item 8)',
       type: 'mail.received' as const,
       payloadVersion: 'v1' as const,
       createdAt: new Date().toISOString(),
-      domain: 'openagent.email',
+      domain: 'legiara.example',
     };
 
     const formatted = formatMailPayload(subPreview, envelope, {
-      address: 'postmaster@openagent.email',
+      address: 'postmaster@legiara.example',
       messageId: '100',
       uid: 100,
       uidValidity: 1,
       receivedAt: new Date().toISOString(),
       from: { address: 'sender@example.com' },
-      to: ['postmaster@openagent.email'],
+      to: ['postmaster@legiara.example'],
       cc: [],
       subject: '预览',
       sizeBytes: 1024,
@@ -992,11 +993,11 @@ describe('webhook-delivery: Payload Bounding & Drop Order (§6.6, §14 item 8)',
       type: 'mail.received' as const,
       payloadVersion: 'v1' as const,
       createdAt: new Date().toISOString(),
-      domain: 'openagent.email',
+      domain: 'legiara.example',
     };
 
     const formatted = formatMailPayload(dummySub, envelope, {
-      address: 'postmaster@openagent.email',
+      address: 'postmaster@legiara.example',
       messageId: '100',
       uid: 100,
       uidValidity: 1,
@@ -1028,10 +1029,10 @@ describe('webhook-delivery: Payload Bounding & Drop Order (§6.6, §14 item 8)',
       type: 'mail.received' as const,
       payloadVersion: 'v1' as const,
       createdAt: '2026-10-02T00:00:00.000Z',
-      domain: 'openagent.email',
+      domain: 'legiara.example',
     };
     const input = {
-      address: 'postmaster@openagent.email',
+      address: 'postmaster@legiara.example',
       messageId: '100',
       uid: 100,
       uidValidity: 1,
@@ -1073,15 +1074,15 @@ describe('webhook-delivery: Payload Bounding & Drop Order (§6.6, §14 item 8)',
       type: 'approval.requested' as const,
       payloadVersion: 'v1' as const,
       createdAt: new Date().toISOString(),
-      domain: 'openagent.email',
+      domain: 'legiara.example',
     };
 
     const formatted = formatApprovalPayload(subPreview, envelope, {
       taskId: '3f8a1c62-9d4e-4b07-a5f1-6c2e8d904b73',
       taskState: 'input-required',
-      from: 'researcher@openagent.email',
-      to: 'owner@openagent.email',
-      reviewer: 'owner@openagent.email',
+      from: 'researcher@legiara.example',
+      to: 'owner@legiara.example',
+      reviewer: 'owner@legiara.example',
       subject: 'Approve outbound action',
       createdAt: new Date().toISOString(),
       expiresAt: new Date(Date.now() + 86400000).toISOString(),
@@ -1145,7 +1146,7 @@ describe('webhook-delivery: R10 ping schema, deliveryId, probe defer', () => {
     try {
       const sub = createWebhookSubscription({
         url: `http://127.0.0.1:${server.port}/hook`,
-        address: 'owner@openagent.email',
+        address: 'owner@legiara.example',
         events: ['mail.received'],
         contentScope: 'metadata',
         privateTargetGranted: true,
@@ -1215,7 +1216,7 @@ describe('webhook-delivery: R10 ping schema, deliveryId, probe defer', () => {
       const mk = (label: string) =>
         createWebhookSubscription({
           url: `http://127.0.0.1:${server.port}/hook`,
-          address: 'owner@openagent.email',
+          address: 'owner@legiara.example',
           events: ['mail.received'],
           contentScope: 'metadata',
           privateTargetGranted: true,
@@ -1261,7 +1262,7 @@ describe('webhook-delivery: R10 ping schema, deliveryId, probe defer', () => {
     try {
       const first = createWebhookSubscription({
         url: 'https://probe-drop-a.example/hook',
-        address: 'owner@openagent.email',
+        address: 'owner@legiara.example',
         events: ['mail.received'],
         contentScope: 'metadata',
         createdBy: 'admin',
@@ -1277,7 +1278,7 @@ describe('webhook-delivery: R10 ping schema, deliveryId, probe defer', () => {
 
       const second = createWebhookSubscription({
         url: 'https://probe-drop-b.example/hook',
-        address: 'owner@openagent.email',
+        address: 'owner@legiara.example',
         events: ['mail.received'],
         contentScope: 'metadata',
         createdBy: 'admin',
@@ -1336,7 +1337,7 @@ describe('webhook-delivery: R10 ping schema, deliveryId, probe defer', () => {
       const mk = (path: string) =>
         createWebhookSubscription({
           url: `http://127.0.0.1:${server.port}${path}`,
-          address: 'owner@openagent.email',
+          address: 'owner@legiara.example',
           events: ['mail.received'],
           contentScope: 'metadata',
           privateTargetGranted: true,
@@ -1388,7 +1389,7 @@ describe('webhook-delivery: Circuit Breaker & SSRF Immediate Disable (§8.5, D2a
   test('10 consecutive failures trip the breaker; success resets counter to 0', async () => {
     const sub = createWebhookSubscription({
       url: 'https://flaky.consumer.example/hook',
-      address: 'postmaster@openagent.email',
+      address: 'postmaster@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       description: 'breaker test',
@@ -1449,7 +1450,7 @@ describe('webhook-delivery: Circuit Breaker & SSRF Immediate Disable (§8.5, D2a
   test('R5: creation ping retryable failure does not increment consecutiveFailures', async () => {
     const sub = createWebhookSubscription({
       url: 'https://setup-race.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -1488,7 +1489,7 @@ describe('webhook-delivery: Circuit Breaker & SSRF Immediate Disable (§8.5, D2a
   test('SSRF refusal disables endpoint immediately without waiting for threshold', async () => {
     const sub = createWebhookSubscription({
       url: 'https://ssrf.consumer.example/hook',
-      address: 'postmaster@openagent.email',
+      address: 'postmaster@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       description: 'ssrf test',
@@ -1523,7 +1524,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('reconstructPendingDeliveriesAtBoot picks highest attempt and preserves Item 9 fields', async () => {
     const sub = createWebhookSubscription({
       url: 'https://recon.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['approval.requested'],
       contentScope: 'metadata',
       description: 'reconstruction test',
@@ -1543,7 +1544,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
       runId: 'run_0',
       deliveryId: 'dlv_r1',
       type: 'approval.requested',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       messageId: null,
       uidValidity: null,
       rfc822MessageId: null,
@@ -1568,7 +1569,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
       runId: 'run_0',
       deliveryId: 'dlv_r2',
       type: 'approval.requested',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       messageId: null,
       uidValidity: null,
       rfc822MessageId: null,
@@ -1605,7 +1606,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('P1: readAllDeliveryLogRows and boot reconstruction tolerate corrupted log lines', async () => {
     const sub = createWebhookSubscription({
       url: 'https://corrupt-test.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['webhook.ping'],
       contentScope: 'metadata',
       description: 'corrupt log test',
@@ -1802,7 +1803,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('final: approval reconstruction retries transient getTaskSnapshot like mail', async () => {
     const sub = createWebhookSubscription({
       url: 'https://approval-transient.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['approval.requested'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -1816,7 +1817,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
       runId: 'run_0',
       deliveryId: 'dlv_approval_transient',
       type: 'approval.requested',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       messageId: null,
       uidValidity: null,
       rfc822MessageId: null,
@@ -1925,7 +1926,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('R4: boot reconstruction does not resurrect a completed last ping retryable', async () => {
     const sub = createWebhookSubscription({
       url: 'https://recon-ping.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -1966,7 +1967,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('R4: boot reconstruction does not resurrect retryable at WEBHOOK_MAX_ATTEMPTS', async () => {
     const sub = createWebhookSubscription({
       url: 'https://recon-max.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['approval.requested'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -1982,7 +1983,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
       runId: 'run_0',
       deliveryId: 'dlv_max_cap',
       type: 'approval.requested',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       messageId: null,
       uidValidity: null,
       rfc822MessageId: null,
@@ -2013,7 +2014,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('R4: store-corrupt executeJob writes store_corrupt dead letter without rejecting', async () => {
     const sub = createWebhookSubscription({
       url: 'https://corrupt-job.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -2053,7 +2054,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('R4: cancelForWebhook during in-flight executeJob does not reschedule', async () => {
     const sub = createWebhookSubscription({
       url: 'https://cancel-inflight.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -2097,7 +2098,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('R8: pool-full reschedule does not append deferred log rows', async () => {
     const sub = createWebhookSubscription({
       url: 'https://r8-pool.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -2138,7 +2139,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('R8: boot reconstructs expired pending and delivers without a deferred witness', async () => {
     const sub = createWebhookSubscription({
       url: 'https://r8-boot.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -2200,7 +2201,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('#322 boot：eventCreatedAt 远早但 firstAttempt 未越界 → 重建且 firstAttemptAt=attempt1.ts', async () => {
     const sub = createWebhookSubscription({
       url: 'https://boot-iso.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -2292,7 +2293,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
     try {
       const sub = createWebhookSubscription({
         url: `http://127.0.0.1:${server.port}/hook`,
-        address: 'owner@openagent.email',
+        address: 'owner@legiara.example',
         events: ['mail.received'],
         contentScope: 'metadata',
         privateTargetGranted: true,
@@ -2372,7 +2373,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('#322 boot 负控：持久化排期真正越出 firstAttempt+72h → 仍死信', async () => {
     const sub = createWebhookSubscription({
       url: 'https://boot-iso-neg.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',
@@ -2423,7 +2424,7 @@ describe('webhook-delivery: Boot Reconstruction (§8.6, Item 9, §14 item 15)', 
   test('R4: background SSRF refusal audit omits ip', async () => {
     const sub = createWebhookSubscription({
       url: 'https://ssrf-bg.example/hook',
-      address: 'owner@openagent.email',
+      address: 'owner@legiara.example',
       events: ['mail.received'],
       contentScope: 'metadata',
       createdBy: 'admin',

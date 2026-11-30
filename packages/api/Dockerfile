@@ -1,4 +1,5 @@
-# openagent.email API — build the canonical dist artifact, then ship only it.
+# Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
+# Legiara Mail API — build the canonical dist artifact, then ship only it.
 FROM oven/bun:1 AS production-deps
 WORKDIR /app
 # 强制要求 bun.lock 存在；缺失则 COPY 直接失败（fail-closed）

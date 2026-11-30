@@ -1,5 +1,6 @@
+# Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 [Unit]
-Description=openagent.email webhook-wake receiver (loopback only)
+Description=Legiara Mail webhook-wake receiver (loopback only)
 After=network-online.target
 Wants=network-online.target
 

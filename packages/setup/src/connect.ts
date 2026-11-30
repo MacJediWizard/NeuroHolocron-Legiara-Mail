@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import {
   CLIENT_REGISTRY,
   clientById,
@@ -49,7 +50,7 @@ export async function checkApiHealth(
     if (body.ok !== true) throw new Error('unexpected response');
   } catch {
     throw new CliError(
-      `Could not reach an openagent.email server at ${apiUrl}`,
+      `Could not reach an Legiara Mail server at ${apiUrl}`,
       EXIT.API_UNREACHABLE,
     );
   }
@@ -68,7 +69,7 @@ export async function tokenKind(
     });
   } catch {
     throw new CliError(
-      `Could not reach an openagent.email server at ${apiUrl}`,
+      `Could not reach an Legiara Mail server at ${apiUrl}`,
       EXIT.API_UNREACHABLE,
     );
   }
@@ -139,7 +140,7 @@ export async function runConnect(
   }
 
   const rawApiUrl = options.apiUrl ?? await prompts.text(
-    'openagent.email API URL',
+    'Legiara Mail API URL',
     'http://localhost:3100',
     true,
   );

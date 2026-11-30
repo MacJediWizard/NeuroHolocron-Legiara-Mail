@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * #137 B2 控制台 i18n 落串测试：
  * ① 键集全等 ×4 ② 保真扫描（PRESERVED 逐字节）③ 非 en 渲染（lang+script）
@@ -129,7 +130,7 @@ describe('console i18n B2 (#137)', () => {
   test('⑥ oauth copy 五 locale 齐备；zh-CN handoff 仍中文', () => {
     for (const loc of ['en', 'es', 'ja', 'ko', 'zh-CN'] as const) {
       const c = oauthCopy(loc);
-      expect(c.brandSuffix).toBe('OpenAgent.email');
+      expect(c.brandSuffix).toBe('Legiara Mail');
       expect(c.localpartPlaceholder).toBe('localpart');
       expect(c.handoffH1.length).toBeGreaterThan(0);
     }

@@ -1,5 +1,6 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
- * openagent.email REST 最小客户端（stdio MCP 与 HTTP /mcp 共用）。
+ * Legiara Mail REST 最小客户端（stdio MCP 与 HTTP /mcp 共用）。
  *
  * API 契约：
  *   POST /v1/identities            {name?, localpart?, canNotifyUser?, scopes?} -> 201 {address, name?, token, scopes?}
@@ -392,7 +393,7 @@ export class OpenAgentEmailClient {
       // 仅 status + message；无诊断字段（与原位置参数仅两参等价）
       throw new ApiError(
         0,
-        `Cannot reach openagent.email API at ${apiUrlForDisplay(this.baseUrl)}` +
+        `Cannot reach Legiara Mail API at ${apiUrlForDisplay(this.baseUrl)}` +
           `${code ? ` (${code})` : ""}. ` +
           `Is the stack running (docker compose up -d)? Check OPENAGENTEMAIL_API_URL.`,
       );

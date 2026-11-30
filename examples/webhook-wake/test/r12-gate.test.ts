@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { chmodSync, existsSync, writeFileSync } from 'node:fs';
 import { createConnection } from 'node:net';
@@ -30,8 +31,8 @@ function fileBase(dir: string): FileConfig {
     routes: {
       canary: {
         subscriptionId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-        domain: 'openagent.email',
-        mailbox: 'alice@openagent.email',
+        domain: 'legiara.example',
+        mailbox: 'alice@legiara.example',
         secretFile: secret,
         terminal: 'term_examplecanary0001',
       },

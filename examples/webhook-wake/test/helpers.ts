@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,8 +19,8 @@ export function testRoute(overrides: Partial<RouteBinding> = {}): RouteBinding {
   return {
     routeKey: 'canary',
     subscriptionId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-    domain: 'openagent.email',
-    mailbox: 'alice@openagent.email',
+    domain: 'legiara.example',
+    mailbox: 'alice@legiara.example',
     secret: FIXTURE_SECRET,
     terminal: CANARY_TERMINAL,
     active: true,
@@ -68,10 +69,10 @@ export function mailBody(overrides: Record<string, unknown> = {}): string {
     type: 'mail.received',
     payloadVersion: 'v1',
     createdAt: '2026-09-03T12:20:00.000Z',
-    domain: 'openagent.email',
+    domain: 'legiara.example',
     data: {
       object: 'mail',
-      address: 'alice@openagent.email',
+      address: 'alice@legiara.example',
       messageId: '123',
       uid: 123,
       uidValidity: 1,
@@ -85,7 +86,7 @@ export function mailBody(overrides: Record<string, unknown> = {}): string {
   if (overrides.data) {
     envelope.data = {
       object: 'mail',
-      address: 'alice@openagent.email',
+      address: 'alice@legiara.example',
       messageId: '123',
       ...(overrides.data as object),
     };
@@ -99,7 +100,7 @@ export function pingBody(): string {
     type: 'webhook.ping',
     payloadVersion: 'v1',
     createdAt: '2026-09-03T12:20:00.000Z',
-    domain: 'openagent.email',
+    domain: 'legiara.example',
     data: { object: 'webhook', webhookId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d', trigger: 'test' },
   });
 }
@@ -110,7 +111,7 @@ export function approvalBody(): string {
     type: 'approval.requested',
     payloadVersion: 'v1',
     createdAt: '2026-09-03T12:30:00.000Z',
-    domain: 'openagent.email',
+    domain: 'legiara.example',
     data: { object: 'approval', subject: 'Approve deployment to production' },
   });
 }

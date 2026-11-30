@@ -1,6 +1,7 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # @openagentemail/api
 
-REST API service for openagent.email: identities, inbox read, OTP/verification-link
+REST API service for Legiara Mail: identities, inbox read, OTP/verification-link
 extraction, wait-for-message, and send — backed by one catch-all mailbox on
 docker-mailserver (IMAP read via imapflow, SMTP send via nodemailer).
 

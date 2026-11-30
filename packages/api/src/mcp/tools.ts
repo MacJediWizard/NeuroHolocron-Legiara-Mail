@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * 25 个 MCP 工具的注册逻辑（stdio 与 HTTP /mcp 共用唯一实现）。
  * 每个工具在注册处声明 WriteGuard tier（见 lib/tool-tiers.ts）；
@@ -409,7 +410,7 @@ export function registerOpenAgentEmailTools(
     {
       title: "Create Email Identity",
       description:
-        "Create a new email identity (mailbox address) on this openagent.email server. Admin keys create top-level identities (omit scopes for legacy full permissions). Non-admin tokens need identities:create and mint a child identity owned by the caller (parentIdentity set server-side; default child scopes = [read:messages] when the parent holds that scope, else []; child scopes must be ⊆ parent and cannot include identities:create). Pass 'localpart' for a custom address (e.g. 'qa-bot' gives qa-bot@domain), or omit it for a random one. Returns the full address and a one-time API token.",
+        "Create a new email identity (mailbox address) on this Legiara Mail server. Admin keys create top-level identities (omit scopes for legacy full permissions). Non-admin tokens need identities:create and mint a child identity owned by the caller (parentIdentity set server-side; default child scopes = [read:messages] when the parent holds that scope, else []; child scopes must be ⊆ parent and cannot include identities:create). Pass 'localpart' for a custom address (e.g. 'qa-bot' gives qa-bot@domain), or omit it for a random one. Returns the full address and a one-time API token.",
       // #355-A：未知键就地拒绝。output 仍用共享 raw shape，避免改到其他注册。
       inputSchema: asStrictInput({
         // 约束与 REST API 的 zod 对齐：本地就能拒掉的输入不必往服务端跑一趟。

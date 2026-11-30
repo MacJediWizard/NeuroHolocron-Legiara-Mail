@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { describe, expect, test } from 'bun:test';
 import "./support/ui-i18n-shim.ts";
 
@@ -18,9 +19,7 @@ const { OUTER_CSP, UI_CSS, UI_HTML, UI_JS, UI_LOGO_SVG } = assets;
  */
 const WEBSITE_LOGO_GEOMETRY = `  <rect width="32" height="32" rx="7" fill="#0c0d12"/>
   <rect x="5" y="5" width="22" height="22" rx="6" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
-  <path d="M11.1 10q.55 1.65 2.2 2.2-1.65.55-2.2 2.2-.55-1.65-2.2-2.2 1.65-.55 2.2-2.2z" fill="#fbbf24"/>
-  <path d="M20.9 10q.55 1.65 2.2 2.2-1.65.55-2.2 2.2-.55-1.65-2.2-2.2 1.65-.55 2.2-2.2z" fill="#fbbf24"/>
-  <path d="M5.8 15.8 16 23 26.2 15.8" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+  <path d="M12 9v14h9" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 describe('UI static asset contract', () => {
   const app = createApp({ uiEnabled: true });
@@ -287,8 +286,8 @@ describe('UI static asset contract', () => {
     expect(CONNECT_PAGE_JS).toContain('Restart or reconnect');
     expect(CONNECT_PAGE_JS).not.toContain('Read that local file');
     expect(CONNECT_PAGE_JS).not.toContain('Read that local config');
-    expect(CONNECT_PAGE_JS).not.toContain('codex mcp get openagent_email');
-    expect(CONNECT_PAGE_JS).not.toContain('claude mcp get openagent-email');
+    expect(CONNECT_PAGE_JS).not.toContain('codex mcp get legiara_mail');
+    expect(CONNECT_PAGE_JS).not.toContain('claude mcp get legiara-mail');
     // R6：Claude 卡命令本体零凭证——$OAE_TOKEN 变量引用 + read -s 指引
     expect(CONNECT_PAGE_JS).toContain('$OAE_TOKEN');
     expect(CONNECT_PAGE_JS).toContain("read -s OAE_TOKEN");
@@ -1128,14 +1127,14 @@ describe('UI static asset contract', () => {
   });
 
   // A18 / A19 / A20 / A21
-  // 远程 URL 闸：仅允许 openagent.email/docs 前缀（Plan 自托管文档），其余仍禁 https://。
-  const UI_REMOTE_HREF_ALLOWLIST = 'https://openagent.email/docs';
+  // 远程 URL 闸：仅允许 legiara.example/docs 前缀（Plan 自托管文档），其余仍禁 https://。
+  const UI_REMOTE_HREF_ALLOWLIST = 'https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs';
   function withoutAllowedDocsHrefs(asset: string) {
     return asset.split(UI_REMOTE_HREF_ALLOWLIST).join('');
   }
 
   test('the three assets stay free of parser sinks and remote references', () => {
-    expect(UI_JS).toContain('https://openagent.email/docs/reference/api/');
+    expect(UI_JS).toContain('https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/api.md');
     for (const asset of [UI_HTML, UI_CSS, UI_JS]) {
       expect(asset).not.toMatch(
         /\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\bdocument\.write\b|\beval\s*\(|new\s+Function\b|createElementNS/,
@@ -1232,7 +1231,7 @@ describe('UI static asset contract', () => {
       UI_HTML.indexOf('<header class="topbar">'),
       UI_HTML.indexOf('</header>'),
     );
-    expect(topbar.split('OpenAgent.email').length - 1).toBe(1);
+    expect(topbar.split('Legiara Mail').length - 1).toBe(1);
     expect(topbar).not.toContain('class="eyebrow"');
 
     // 旧 token 一刀切，不留别名
@@ -1548,7 +1547,7 @@ describe('UI static asset contract', () => {
     expect(UI_JS).not.toContain('Upgrade plan');
     expect(UI_JS).toContain("t('plan.title.selfHostedInstance')");
     expect(UI_JS).toContain("docsLabel: t('plan.copy.readTheSelfHostedApiDocs')");
-    expect(UI_JS).toContain("docsHref: 'https://openagent.email/docs/reference/api/'");
+    expect(UI_JS).toContain("docsHref: 'https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/api.md'");
     expect(UI_JS).toContain("t('plan.title.configuredInstanceDomains')");
     expect(UI_CSS).toContain('.empty-state-docs');
   });
@@ -1649,8 +1648,8 @@ describe('UI static asset contract', () => {
       ${EMPTY_STATE_JS}
       return allowedDocsHref;
     `)() as (href: string) => string;
-    expect(allowed('https://openagent.email/docs/reference/api/')).toBe(
-      'https://openagent.email/docs/reference/api/',
+    expect(allowed('https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/api.md')).toBe(
+      'https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/api.md',
     );
     expect(allowed('http://example.com/docs')).toBe('http://example.com/docs');
     expect(allowed('/docs/local')).toBe('/docs/local');

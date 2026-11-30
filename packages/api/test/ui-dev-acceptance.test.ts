@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { describe, expect, test } from 'bun:test';
 import { resolveInsecureBase } from '../dev/acceptance-insecure-base.mjs';
 
@@ -214,7 +215,7 @@ describe('development browser acceptance harness', () => {
   test('brand, insecure-context, and copy probes are present', () => {
     expect(source).toContain('A66 topbar logo is 24x24');
     expect(source).toContain('[class*="brand-mark"]');
-    expect(source).toContain('A66 topbar shows OpenAgent.email exactly once');
+    expect(source).toContain('A66 topbar shows Legiara Mail exactly once');
     expect(source).toContain("fetch('/ui/favicon.svg')");
     expect(source).toContain('securitypolicyviolation');
     expect(source).toContain('async function findInsecureBase()');

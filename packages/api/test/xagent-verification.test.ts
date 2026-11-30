@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * H1 / X-Agent 黑客松自证端点契约：
  * - /healthz 无 SOURCE_COMMIT → 逐字 {ok:true}
@@ -25,7 +26,7 @@ const pkg = JSON.parse(
 
 /** 合法 40 位小写 hex（测试钉死，非真实仓 SHA） */
 const COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-const SLUG = 'openagent-email';
+const SLUG = 'legiara-mail';
 
 const requiredEnv: NodeJS.ProcessEnv = {
   DOMAIN: 'example.com',
@@ -50,7 +51,7 @@ describe('H1 config: SOURCE_COMMIT / XAGT_VERIFICATION_SLUG', () => {
     expect(blank.xagtVerificationSlug).toBeUndefined();
   });
 
-  test('accepts 40-char lowercase hex and openagent-email slug shape', () => {
+  test('accepts 40-char lowercase hex and legiara-mail slug shape', () => {
     const cfg = parseConfig({
       ...requiredEnv,
       SOURCE_COMMIT: COMMIT,
@@ -89,7 +90,7 @@ describe('H1 config: SOURCE_COMMIT / XAGT_VERIFICATION_SLUG', () => {
     expect(() =>
       parseConfig({
         ...requiredEnv,
-        XAGT_VERIFICATION_SLUG: 'OpenAgent-Email',
+        XAGT_VERIFICATION_SLUG: 'Legiara Mail',
       }),
     ).toThrow();
     expect(() =>

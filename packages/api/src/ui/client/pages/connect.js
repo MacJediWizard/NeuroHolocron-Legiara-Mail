@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 var connectCredentialValue = '';
 var connectEndpointValue = '';
 var connectRevealed = false;
@@ -9,7 +10,7 @@ function shellSingleQuote(value) {
 }
 
 function jsonConfig(server) {
-  return JSON.stringify({ mcpServers: { 'openagent-email': server } }, null, 2);
+  return JSON.stringify({ mcpServers: { 'legiara-mail': server } }, null, 2);
 }
 
 function connectAgentDefinitions(endpoint, token) {
@@ -23,20 +24,20 @@ function connectAgentDefinitions(endpoint, token) {
       // R5：掐读回——写入后重启/重连即生效；勿读回含 token 文件、勿打印
       // allowlist: agent paste instruction（非 UI 壳层；见 completion.md）
       prompt:
-        'I already saved openagent-email into ~/.kimi-code/mcp.json with Copy setup. Do not ask me to paste a token. Do not read that file back or print the bearer. Restart or reconnect the agent so the new MCP entry takes effect.',
+        'I already saved legiara-mail into ~/.kimi-code/mcp.json with Copy setup. Do not ask me to paste a token. Do not read that file back or print the bearer. Restart or reconnect the agent so the new MCP entry takes effect.',
     },
     {
       name: 'Codex',
       location: '~/.codex/config.toml',
       config:
-        '[mcp_servers.openagent_email]\nurl = ' +
+        '[mcp_servers.legiara_mail]\nurl = ' +
         JSON.stringify(endpoint) +
         '\nhttp_headers = { Authorization = ' +
         JSON.stringify(authorization) +
         ' }',
       // allowlist: agent paste instruction
       prompt:
-        'I already added openagent_email to ~/.codex/config.toml with Copy setup. Do not ask me to paste a token. Do not read that config back or print the bearer. Restart or reconnect so the MCP server takes effect.',
+        'I already added legiara_mail to ~/.codex/config.toml with Copy setup. Do not ask me to paste a token. Do not read that config back or print the bearer. Restart or reconnect so the MCP server takes effect.',
     },
     {
       name: t('connect.copy.claudeCode'),
@@ -46,7 +47,7 @@ function connectAgentDefinitions(endpoint, token) {
         'claude mcp add --transport http --scope user --header ' +
         "'Authorization: Bearer '" +
         '$OAE_TOKEN' +
-        ' openagent-email ' +
+        ' legiara-mail ' +
         shellSingleQuote(endpoint),
       // allowlist: agent paste instruction
       prompt:
@@ -58,7 +59,7 @@ function connectAgentDefinitions(endpoint, token) {
       config: jsonConfig(jsonServer),
       // allowlist: agent paste instruction
       prompt:
-        'I already merged openagent-email into ~/.cursor/mcp.json with Copy setup. Do not ask me to paste a token. Do not read that file back or print the bearer. Restart or reconnect Cursor MCP so openagent-email takes effect.',
+        'I already merged legiara-mail into ~/.cursor/mcp.json with Copy setup. Do not ask me to paste a token. Do not read that file back or print the bearer. Restart or reconnect Cursor MCP so legiara-mail takes effect.',
     },
     {
       name: 'ZCode',
@@ -67,7 +68,7 @@ function connectAgentDefinitions(endpoint, token) {
         {
           mcp: {
             servers: {
-              'openagent-email': {
+              'legiara-mail': {
                 type: 'http',
                 url: endpoint,
                 headers: { Authorization: authorization },
@@ -80,7 +81,7 @@ function connectAgentDefinitions(endpoint, token) {
       ),
       // allowlist: agent paste instruction
       prompt:
-        'I already merged openagent-email into mcp.servers in ~/.zcode/cli/config.json with Copy setup. Do not ask me to paste a token. Do not read that config back or print the bearer. Restart or reconnect the agent session so it takes effect.',
+        'I already merged legiara-mail into mcp.servers in ~/.zcode/cli/config.json with Copy setup. Do not ask me to paste a token. Do not read that config back or print the bearer. Restart or reconnect the agent session so it takes effect.',
     },
     {
       name: 'ChatGPT',

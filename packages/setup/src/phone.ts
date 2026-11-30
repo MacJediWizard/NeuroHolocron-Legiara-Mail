@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import type { Reporter } from './reporter.ts';
 import { CliError, type PromptAdapter } from './types.ts';
 
@@ -95,7 +96,7 @@ export async function offerPhonePairing(
   reporter.info('Do this before opening the ntfy app. A wrong base URL can receive messages but never ring the phone.');
   if (!await prompts.confirm('Has the stack restarted with this exact public URL?', false)) return;
 
-  const apiUrl = await prompts.text('openagent.email API URL', 'http://localhost:3100', true);
+  const apiUrl = await prompts.text('Legiara Mail API URL', 'http://localhost:3100', true);
   const adminKey = await prompts.password('Admin key from API_KEYS (used once to create the phone reader)');
   const device = await createPhoneDevice(apiUrl, adminKey, publicUrl, dependencies.fetcher);
 

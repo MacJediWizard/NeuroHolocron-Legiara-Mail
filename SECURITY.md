@@ -1,13 +1,14 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Security Policy
 
-openagent.email is a self-hosted mail product. We take security reports seriously —
+Legiara Mail is a self-hosted mail product. We take security reports seriously —
 a mailbox holds credentials, OTP codes, and agent tokens by design.
 
 ## Reporting a vulnerability
 
 **Do not open a public issue for security problems.**
 
-Email **hi@openagent.email** with:
+Email **hi@legiara.example** with:
 
 - what you found and how to reproduce it,
 - the affected component (API, MCP server, setup CLI, dashboard, compose stack),

@@ -1,4 +1,5 @@
-# OpenAgentEmail adapter examples
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
+# Legiara Mail adapter examples
 
 Install and run deterministic, no-key checks:
 
@@ -12,9 +13,9 @@ npm audit --audit-level=moderate
 
 ## Environment and local API boundary
 
-For a real OpenAgentEmail deployment, provide the local API URL and each pre-provisioned participant's own identity/address and scoped token through the shell that runs the adapter. The names are `OPENAGENTEMAIL_API_URL`, `OAE_REQUESTER_EMAIL`, `OAE_RESPONDER_EMAIL`, `OAE_REQUESTER_TOKEN`, and `OAE_RESPONDER_TOKEN`; never put token values in YAML, state, receipts, or timelines. This example does not create identities or use an admin/bootstrap credential.
+For a real Legiara Mail deployment, provide the local API URL and each pre-provisioned participant's own identity/address and scoped token through the shell that runs the adapter. The names are `OPENAGENTEMAIL_API_URL`, `OAE_REQUESTER_EMAIL`, `OAE_RESPONDER_EMAIL`, `OAE_REQUESTER_TOKEN`, and `OAE_RESPONDER_TOKEN`; never put token values in YAML, state, receipts, or timelines. This example does not create identities or use an admin/bootstrap credential.
 
-The checked-in scenario command is different: it supplies deterministic placeholder scopes only to its child process and injects an in-memory fake OAE service. It requires the URL variable as an authority boundary but never contacts that URL or any live endpoint.
+The checked-in scenario command is different: it supplies deterministic placeholder scopes only to its child process and injects an in-memory fake Legiara Mail service. It requires the URL variable as an authority boundary but never contacts that URL or any live endpoint.
 
 The R2 OpenAI Agents SDK tests use the SDK's local `ScriptedModel`; they create no API key and make no paid or live OpenAI API calls. They pause an approval-required function tool, save sensitive `RunState` only in owner-only local files, and restore it in a fresh process.
 
@@ -28,7 +29,7 @@ env -u OPENAI_API_KEY node node_modules/tsx/dist/cli.mjs test/fixtures/openai-r2
 env -u OPENAI_API_KEY node node_modules/tsx/dist/cli.mjs test/fixtures/openai-r2-child.ts resume "$r2_state" approved
 ```
 
-This uses a local durable fake OAE task, not the real API URL. The final resume is a fresh-process replay/no-op check. To exercise rejection, repeat the four commands in a fresh directory with `rejected` in place of `approved`. The `run-state.json` and `tool-receipt.json` files are owner-only framework state/evidence with fixed basenames; raw workflow input may appear only in `run-state.json`, never in correlation records, receipts, or sanitized timelines. A `resume-started` record never retries a tool without a fully bound final state and receipt.
+This uses a local durable fake Legiara Mail task, not the real API URL. The final resume is a fresh-process replay/no-op check. To exercise rejection, repeat the four commands in a fresh directory with `rejected` in place of `approved`. The `run-state.json` and `tool-receipt.json` files are owner-only framework state/evidence with fixed basenames; raw workflow input may appear only in `run-state.json`, never in correlation records, receipts, or sanitized timelines. A `resume-started` record never retries a tool without a fully bound final state and receipt.
 
 Live execution is optional and must be explicitly invoked by a user who supplies their own `OPENAI_API_KEY`. With no key, the live boundary returns `skipped-no-key` before constructing a client, model, or network request. CI and acceptance tests never make paid API requests.
 
@@ -48,11 +49,11 @@ env -u OPENAI_API_KEY node node_modules/tsx/dist/cli.mjs test/fixtures/langgraph
 env -u OPENAI_API_KEY node node_modules/tsx/dist/cli.mjs test/fixtures/langgraph-r3-child.ts resume "$r3_state" approved "$r3_thread" "$r3_correlation"
 ```
 
-These fixtures never contact `OPENAGENTEMAIL_API_URL`; they use a local durable fake OAE task and real SQLite checkpoint/receipt/effect files. The final resume proves replay safety. To exercise rejection, repeat with a fresh directory and `rejected` in place of `approved`.
+These fixtures never contact `OPENAGENTEMAIL_API_URL`; they use a local durable fake Legiara Mail task and real SQLite checkpoint/receipt/effect files. The final resume proves replay safety. To exercise rejection, repeat with a fresh directory and `rejected` in place of `approved`.
 
 For an explicit user live invocation (never an acceptance command), run `node node_modules/tsx/dist/cli.mjs src/openai-live.ts "your safe prompt"` only with the user's own key present in that shell. Without a key, the directly runnable acceptance-safe check is `env -u OPENAI_API_KEY node node_modules/tsx/dist/cli.mjs src/openai-live.ts "no-key check"`; it prints `skipped-no-key` and exits before live setup.
 
-OAE runtime identities remain user-provided participant environment variable names (for example `OAE_REQUESTER_EMAIL`, `OAE_RESPONDER_EMAIL`, `OAE_REQUESTER_TOKEN`, and `OAE_RESPONDER_TOKEN`); no token values are written to adapter state, receipts, or timelines.
+Legiara Mail runtime identities remain user-provided participant environment variable names (for example `OAE_REQUESTER_EMAIL`, `OAE_RESPONDER_EMAIL`, `OAE_REQUESTER_TOKEN`, and `OAE_RESPONDER_TOKEN`); no token values are written to adapter state, receipts, or timelines.
 
 ## R4 caller-supplied local scenarios
 
@@ -72,7 +73,7 @@ The adverse fixtures are `duplicate-delivery.yaml`, `timeout.yaml`, `stale-updat
 
 Scenario success/failure exports are allowlisted to scenario, step, code, expected/observed state, task ID, correlation ID, and bounded elapsed time. They use fixed contained filenames in an exact-`0700` owner directory, write through an exclusive no-follow `0600` temporary file, flush, validate, and atomically replace only an unchanged owner-only regular target. They never contain tokens, Authorization values, raw mail/workflow bodies, stack/environment dumps, or transport response bodies. The local correlation file is owner-only; R2 `run-state.json` and R3 `langgraph-checkpoints.sqlite`/sidecars remain the only documented owner-only framework locations that may contain raw workflow input. Tests scan scenario exports together with correlation, receipt, OpenAI state, LangGraph SQLite/effect/timeline artifacts for credential canaries.
 
-All R4 fixtures are no-key and deterministic. They do not construct a model or make a live OAE call. The opt-in `src/openai-live.ts` entrypoint remains separate: it requires a user-provided `OPENAI_API_KEY`, skips before client construction when absent, and is never run by these fixtures or tests.
+All R4 fixtures are no-key and deterministic. They do not construct a model or make a live Legiara Mail call. The opt-in `src/openai-live.ts` entrypoint remains separate: it requires a user-provided `OPENAI_API_KEY`, skips before client construction when absent, and is never run by these fixtures or tests.
 
 ## Runtime and durable-store operations
 

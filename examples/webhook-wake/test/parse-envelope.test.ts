@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { describe, expect, test } from 'bun:test';
 import { parseVerifiedEnvelope } from '../src/parse.ts';
 import { pingBody } from './helpers.ts';
@@ -8,7 +9,7 @@ function envelope(overrides: Record<string, unknown>): string {
     type: 'webhook.ping',
     payloadVersion: 'v1',
     createdAt: '2026-09-03T12:20:00.000Z',
-    domain: 'openagent.email',
+    domain: 'legiara.example',
     data: { object: 'webhook', webhookId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d', trigger: 'test' },
     ...overrides,
   });

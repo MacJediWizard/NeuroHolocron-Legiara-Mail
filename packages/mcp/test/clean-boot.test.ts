@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * #168 净环境启动回归：stdio bundle 不得在模块加载期 parse 服务端 env。
  * 只给 OPENAGENTEMAIL_API_URL + OPENAGENTEMAIL_API_KEY，必须完成 initialize + tools/list。
@@ -149,7 +150,7 @@ test("#168 净环境 dist bundle 完成 initialize + tools/list，且不含服�
 
   const result = await handshakeCleanBoot("node", [distMain]);
   const serverInfo = result.initialize.serverInfo as { name?: string; version?: string } | undefined;
-  expect(serverInfo?.name).toBe("openagentemail");
+  expect(serverInfo?.name).toBe("legiara-mail");
   expect(result.tools).toContain("mail_list_identities");
   expect(result.tools).toContain("task_list");
   expect(result.stderr).not.toMatch(/ZodError|DOMAIN|IMAP_USER|SMTP_USER/);

@@ -1,6 +1,7 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # @openagentemail/setup
 
-Set up [openagent.email](https://openagent.email) with one guided command:
+Set up [legiara.example](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail) with one guided command:
 
 ```sh
 npx -y @openagentemail/setup
@@ -28,7 +29,7 @@ notification branch. It only creates a dedicated read-only ntfy reader after
 you confirm a public HTTPS ntfy hostname and a full-stack restart with that
 hostname in `NOTIFY_PUBLIC_URL`. It prints the server, account, password, and
 two human topics once; save them privately, then follow the
-[phone notification guide](https://openagent.email/docs/guides/phone-notifications/).
+[phone notification guide](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/operator-guide.md).
 
 ## Local demo
 
@@ -40,7 +41,7 @@ The demo requires Docker with the Compose plugin. It clones the server into `~/.
 
 Dashboard: `http://localhost:3100/ui`
 
-The local demo cannot receive mail from the public internet. Use it to explore the dashboard and API, then follow the [quickstart](https://openagent.email/docs/quickstart) to deploy on a VPS.
+The local demo cannot receive mail from the public internet. Use it to explore the dashboard and API, then follow the [quickstart](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/operator-guide.md) to deploy on a VPS.
 
 Remove the demo and its volumes:
 

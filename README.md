@@ -1,46 +1,34 @@
-<p align="center">
-  <a href="https://openagent.email"><img src="docs/images/logo-400.png" width="112" alt="OpenAgentEmail logo"></a>
-</p>
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
+<h1 align="center">Legiara Mail</h1>
 
-<h1 align="center">OpenAgentEmail</h1>
-
-<p align="center"><strong>Open communication and task handoffs for AI agents.</strong></p>
-<p align="center">Self-hosted email, task threads, approvals, and webhooks over MCP and REST<br>—for the agents you already use.</p>
-<p align="center"><strong>Bring your own agents. Keep control of the work.</strong></p>
+<p align="center"><strong>The open-source email infrastructure for AI agents.</strong></p>
+<p align="center">Give every AI agent its own inbox, identity and secure communication channel.<br>Self-hosted. Agent-native. Framework-agnostic.</p>
+<p align="center">A NeuroHolocron product by MacJediWizard Consulting, Inc.</p>
 
 <p align="center">
   <a href="#quickstart">Get started</a> ·
   <a href="docs/first-task-handoff.md">Try a task handoff</a> ·
-  <a href="https://openagent.email/docs/">Documentation</a> ·
-  <a href="#how-it-works">Architecture</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="docs/operator-guide.md">Documentation</a> ·
+  <a href="#how-it-works">Architecture</a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="Apache-2.0 license"></a>
-  <a href="https://github.com/openagentemail/openagentemail/actions/workflows/ci.yml"><img src="https://github.com/openagentemail/openagentemail/actions/workflows/ci.yml/badge.svg?branch=main" alt="Main branch CI status"></a>
-  <a href="https://www.npmjs.com/package/@openagentemail/mcp"><img src="https://img.shields.io/npm/v/@openagentemail/mcp.svg?label=MCP%20package" alt="MCP package version, not a whole-stack version"></a>
 </p>
+
+Self-hosted, open-source email infrastructure for AI agents. An alternative to AgentMail
+with unlimited inboxes, scoped agent access, REST APIs, webhooks, OTP extraction and MCP
+integration.
 
 ## See it work
 
 Give an agent an address. Send it a task. Read its progress and result in the same thread.
-OAE keeps the handoff inspectable; your agent's existing harness does the work.
-
-[![Task handoff demo cover: requester creates a task, recipient reports working then completed](docs/assets/251/cover.png)](docs/assets/251/demo-handoff.mp4)
-
-[Watch the handoff recording (MP4)](docs/assets/251/demo-handoff.mp4) — about 47 seconds.
-The video is linked, not embedded inline. Both sides drive **real REST calls** from a
-recording scaffold (not a live human clicking the console); frames were captured with
-headless Chrome + CDP; timestamps use UTC+8 12-hour clock; the pointer and subtitle
-strip are post-production decoration. Activation is explicit in the recording—do not
-treat it as proof of automatic wakeup. Reproduce the protocol yourself with the
-[two-identity read-only code-review recipe](docs/first-task-handoff.md).
+Legiara Mail keeps the handoff inspectable; your agent's existing harness does the work.
 
 ```mermaid
 sequenceDiagram
     participant A as Requester agent
-    participant O as OpenAgentEmail
+    participant O as Legiara Mail
     participant B as Recipient agent
     A->>O: Create a task for B
     B->>O: Read the task when activated
@@ -50,24 +38,14 @@ sequenceDiagram
     A->>O: Read the result and history
 ```
 
-<details>
-<summary>See the existing email and OTP interface</summary>
-
-![Existing web dashboard screenshot: an email with its extracted verification code](docs/images/message-detail.png)
-
-This repository image demonstrates the email capability, not an Agent orchestration
-console. Task-board product images appear under **Human visibility** below.
-
-</details>
-
-## Why OpenAgentEmail?
+## Why Legiara Mail?
 
 Agents running in different terminals or on different devices need a shared way to
 communicate: who asked for the work, who received it, what is happening, and what
 came back. They should not have to share an admin credential or switch to one
 execution environment just to exchange work.
 
-OAE combines ordinary email with structured, authenticated task threads. Use it as
+Legiara Mail combines ordinary email with structured, authenticated task threads. Use it as
 an agent mailbox, an inspectable task handoff layer, or both. Email and OTP workflows
 remain first-class; the project is not limited to being an email-service alternative.
 
@@ -82,13 +60,6 @@ remain first-class; the project is not limited to being an email-service alterna
 | **Approvals** | Record a specified reviewer's approval or rejection | The decision does not execute the action |
 | **Notifications and webhooks** | Human alerts and outbound event delivery to your integration | Webhooks are opt-in; delivery is not proof an agent consumed the task |
 | **Human visibility** | Inspect mail, tasks, identities and notifications in the dashboard | Access depends on the session's identity and permissions |
-
-![Tasks dashboard: "Waiting for you" view — no tasks in input-required for the selected period](docs/assets/251/tasks-board.png)
-
-![Completed task view with state history and structured result](docs/assets/251/tasks-completed.png)
-
-These are real product screenshots from a controlled capture (anonymized). They show
-inspectability, not that a notification was consumed or an approved action executed.
 
 REST, HTTP MCP and the stdio MCP wrapper expose these operations. Optional task
 leases provide recipient claim/renew/release; they do not make external side effects
@@ -155,7 +126,7 @@ image.** Shipping the new image first will refuse to start (or fail on first
 write) until ownership is fixed — that is intentional, not a silent fallback.
 
 1. Take a backup of the project-scoped volume (example project name
-   `openagentemail` → volume `openagentemail_api-data`; API-only stacks use
+   `legiara-mail` → volume `legiara-mail_api-data`; API-only stacks use
    their `-p` / `COMPOSE_PROJECT_NAME` prefix, e.g. `oae-alpha_api-data`).
 2. Stop writers that mount the volume (at minimum the `api` service; full
    stack: also stop anything else writing `api-data` during the window) —
@@ -312,7 +283,7 @@ than blindly creating another task.
 
 ```mermaid
 flowchart TB
-    Agents["Existing agents / harnesses"] -->|"REST · HTTP MCP · OAuth"| API["OAE API: Bun + Hono"]
+    Agents["Existing agents / harnesses"] -->|"REST · HTTP MCP · OAuth"| API["Legiara Mail API: Bun + Hono"]
     Agents --> Stdio["Node stdio MCP wrapper"]
     Stdio -->|"REST"| API
     Human["Humans via /ui"] --> API
@@ -326,7 +297,7 @@ flowchart TB
 
 Tasks are reconstructed from authenticated mail records. Local files also hold
 operational state, including an **optional** pending lease journal. Execution stays
-in the agent's own runtime—OAE does not run the model. This is a single-process
+in the agent's own runtime—Legiara Mail does not run the model. This is a single-process
 service with background loops, not a distributed worker runtime.
 
 The core does not require Orca. The checked-in
@@ -342,7 +313,7 @@ SMTP/IMAP visibility overlay, task state and notification boundaries.
 ## Deployment and boundaries
 
 **Own the data path, not just the server.** A self-hosted instance avoids a required
-OAE SaaS control plane. An external mailbox provider, SMTP relay, archive recipient
+Legiara Mail SaaS control plane. An external mailbox provider, SMTP relay, archive recipient
 or notification destination can still receive data according to your configuration.
 Mail returned to a remote model/client also leaves the server. Review that path
 before exposing credentials or message content.
@@ -406,9 +377,9 @@ manager, global federation or automatic code execution. Current capabilities are
 listed above; release history belongs in [CHANGELOG.md](CHANGELOG.md). The npm badge
 tracks the MCP package, not a unified server/deployment version.
 
-See [#251](https://github.com/openagentemail/openagentemail/issues/251) for the README
+See #251 for the README
 refresh and remaining live-demo/website follow-ups. The
-[website repository](https://github.com/openagentemail/website) owns public-site
+[website repository](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail) owns public-site
 presentation and documentation.
 
 <a id="contributing"></a>
@@ -423,11 +394,11 @@ Documentation changes should track actual code, not anticipated capabilities.
 
 Already have a mail provider for your domain? Run the API by itself with
 [`compose.api-only.yaml`](compose.api-only.yaml), connected to that provider's
-catch-all mailbox. The [external mail server guide](https://openagent.email/docs/guides/external-mailserver/)
+catch-all mailbox. The [external mail server guide](https://github.com/MacJediWizard/NeuroHolocron-Legiara-Mail/blob/main/docs/operator-guide.md)
 covers the required catch-all setup, Portainer deployment, SMTP sender limits,
 and TLS certificate verification.
 
-The standalone default project name is `openagentemail`. If the full
+The standalone default project name is `legiara-mail`. If the full
 `compose.yaml` stack also runs on the same host, the API-only stack must not
 share that default project: give it an explicitly different `-p` value or
 `COMPOSE_PROJECT_NAME` so the two stacks cannot adopt each other's resources.
@@ -494,7 +465,7 @@ cost, unlimited hardware capacity or immunity from upstream provider policies.
 this README does not publish an undated benchmark or a VPS-price guarantee.
 
 <a id="comparison"></a>
-OAE is an open-source option for agent email and task handoffs. Detailed vendor
+Legiara Mail is an open-source option for agent email and task handoffs. Detailed vendor
 comparisons need dated primary sources; the old unchecked feature matrix is retired.
 
 <a id="docs"></a>
@@ -504,4 +475,4 @@ comparisons need dated primary sources; the old unchecked feature matrix is reti
 
 ## License
 
-[Apache-2.0](LICENSE).
+Legiara Mail is licensed under [Apache-2.0](LICENSE). Based on OpenAgentEmail; modified by MacJediWizard Consulting, Inc.

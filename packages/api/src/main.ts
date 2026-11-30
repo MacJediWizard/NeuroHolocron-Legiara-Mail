@@ -1,5 +1,6 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
- * openagent.email REST API — entrypoint.
+ * Legiara Mail REST API — entrypoint.
  *
  * Routes:
  *   GET  /healthz                              (unauthenticated)

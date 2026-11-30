@@ -1,8 +1,9 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # RFC-0002: Federated signed tasks
 
 - **Status:** **Proposed** — draft for owner ratification. 本 RFC 的「批准前修订清单」（见终审补报与闸面意见记录）未清空之前，Status 不得由 Proposed 升为 Accepted。
 - **Date:** 2026-09-19
-- **Issue:** [#59](https://github.com/openagentemail/openagentemail/issues/59)
+- **Issue:** #59
 - **Decision scope:** federated discovery metadata (`.well-known/openagent-federation`), domain trust and allowlist model, asymmetric signing envelope (Ed25519), signature verification rules and ordinary mail spoofing rejection, cross-domain trust boundaries and key compromise semantics, configuration surface (env + REST), discovery cache lifecycle and key rotation.
 - **Out of scope:** cross-domain task leasing (#189 / `TASK_LEASES_ENABLED`), distributed two-phase commit or consensus across deployments, auto-reply / responder engines (#105), inbound webhooks (#109), multi-tenant SaaS / billing federation, and alterations to the local IMAP/Dovecot storage model.
 - **Implementation code:** none. This is a design document. Code-shaped blocks below are wire-format illustrations and operator commands, not a reference implementation.
@@ -18,11 +19,11 @@
 
 ## 1. Summary
 
-OpenAgentEmail today restricts task coordination to **a single local domain** (`packages/api/src/lib/tasks-internal.ts:1954-1960`, `knownManagedIdentity()`). While email as a transport layer is inherently federated and global over SMTP (RFC 5322), two independent OpenAgentEmail deployments cannot exchange structured, authenticated tasks with each other.
+Legiara Mail today restricts task coordination to **a single local domain** (`packages/api/src/lib/tasks-internal.ts:1954-1960`, `knownManagedIdentity()`). While email as a transport layer is inherently federated and global over SMTP (RFC 5322), two independent Legiara Mail deployments cannot exchange structured, authenticated tasks with each other.
 
 The root cause is cryptographic: task integrity and authenticity currently depend on symmetric HMAC-SHA256 stamps (`packages/api/src/lib/tasks-internal.ts:545-549`, `taskStamp()`) computed from a shared secret (`packages/api/src/lib/config.ts:434`, `config.taskSigningSecret`). Verifying a symmetric stamp across domains would require sharing that secret, which collapses tenant isolation and creates a fatal HMAC oracle hazard (`packages/api/src/lib/mail-stamp.ts:12-14`, `:171`).
 
-This RFC proposes **federated signed tasks** across independent OpenAgentEmail domains, divided into two phased capabilities:
+This RFC proposes **federated signed tasks** across independent Legiara Mail domains, divided into two phased capabilities:
 
 1. **Phase 1: Discovery & Trust:** standardizing `.well-known/openagent-federation` metadata on each deployment domain (RFC 8615), advertising active Ed25519 public signing keys, key IDs, protocol versions, and capabilities, paired with an explicit, closed-by-default trusted-domain allowlist, strict SSRF egress isolation independent of host edge settings, and a bounded-cache lifecycle with explicit revocation bounds.
 2. **Phase 2: Signed Task Envelopes:** establishing asymmetric cryptographic task envelopes signed by the originating domain's private key using Ed25519 (RFC 8032), binding immutable task attributes (task ID, event kind, state, sender, recipient, subject, timestamp, expiry, and body hash) into an unforgeable wire format, with strict fail-closed verification rules that cleanly reject forged `X-OA-Task-*` headers, un-modeled extensions, or attachments from untrusted external mail.
@@ -44,7 +45,7 @@ RFC-0001 explicitly reserved cross-domain federation (#59) as out of scope (`doc
 
 ### 2.1 Goals
 
-1. **Cross-domain task exchange:** Allow autonomous agents operating on distinct OAE instances (e.g. `agent@domain-a.com` and `reviewer@domain-b.org`) to submit, advance, and complete tasks over standard email transport.
+1. **Cross-domain task exchange:** Allow autonomous agents operating on distinct Legiara Mail instances (e.g. `agent@domain-a.com` and `reviewer@domain-b.org`) to submit, advance, and complete tasks over standard email transport.
 2. **Phase 1 metadata discovery:** Provide standardized discovery at `https://<domain>/.well-known/openagent-federation` advertising domain identity, active Ed25519 public keys, key IDs, and capabilities (RFC 8615).
 3. **Phase 2 asymmetric envelope signing:** Sign cross-domain task emails using Ed25519 (RFC 8032) under the sending domain's private key, ensuring non-repudiation, origin authenticity, and message integrity.
 4. **Strict explicit allowlist (default closed):** Out-of-the-box federation is disabled (`FEDERATION_ENABLED=false`). When enabled, federation is permitted only with domains explicitly enumerated in `FEDERATION_TRUSTED_DOMAINS`.
@@ -131,7 +132,7 @@ const taskSigningSecret = raw.TASK_SIGNING_SECRET ?? raw.SMTP_PASS;
 Because `TASK_SIGNING_SECRET` may fall back to `SMTP_PASS`, leaking signatures or providing an HMAC oracle over this key to external parties is catastrophic:
 1. `mail-stamp.ts` explicitly enforces the **anti-oracle rule**: `buildOutboundStampHeaders()` refuses to emit `X-OA-Mail-Stamp` whenever any recipient is outside the local domains (`packages/api/src/lib/mail-stamp.ts:12-14`, `:171`).
 2. If symmetric task stamps were sent to external recipients, external actors could mount chosen-plaintext attacks to recover `SMTP_PASS` or forge local task stamps (`packages/api/src/lib/mail-stamp.ts:12-14`).
-3. Conversely, two separate OAE instances cannot verify each other's symmetric stamps without sharing `taskSigningSecret`. Sharing a symmetric secret between distinct organizations completely destroys trust boundaries and gives each party total impersonation authority over the other.
+3. Conversely, two separate Legiara Mail instances cannot verify each other's symmetric stamps without sharing `taskSigningSecret`. Sharing a symmetric secret between distinct organizations completely destroys trust boundaries and gives each party total impersonation authority over the other.
 
 ### 3.4 Why cross-domain federation requires asymmetric cryptography
 
@@ -149,7 +150,7 @@ This RFC realizes the exact architecture forecast in RFC-0001.
 
 ## 4. Phase 1: Federated discovery & trust
 
-Phase 1 defines how independent OpenAgentEmail instances discover and establish cryptographic trust with remote domains.
+Phase 1 defines how independent Legiara Mail instances discover and establish cryptographic trust with remote domains.
 
 ### 4.1 Discovery document specification
 
@@ -212,7 +213,7 @@ The document payload contains the following top-level JSON structure:
 
 ### 4.2 Explicit trusted-domain allowlist (default closed)
 
-Federation across the public internet introduces foreign input into internal agent workflows. OpenAgentEmail mandates a **closed-by-default trust model**:
+Federation across the public internet introduces foreign input into internal agent workflows. Legiara Mail mandates a **closed-by-default trust model**:
 
 1. **Default Off:** Federation is globally disabled by default (`FEDERATION_ENABLED=false`).
 2. **Explicit Allowlist Required:** When `FEDERATION_ENABLED=true`, the operator MUST configure `FEDERATION_TRUSTED_DOMAINS`.
@@ -227,7 +228,7 @@ Fetching `.well-known/openagent-federation` documents requires making outbound H
 Reusing `pinnedCimdFetcher()` directly (`packages/api/src/lib/oauth-cimd.ts:331-348`) is forbidden because of its default inheritance semantics:
 1. `pinnedCimdFetcher` delegates to `isSsrfBlockedResolvedIp(ip, opts)` (`packages/api/src/lib/net.ts:355-377`), which checks `isAllowedPrivateIpv4(host)` and `isUlaIpv6(host)` and returns `publicEdge` (`packages/api/src/lib/net.ts:365`, `:374`).
 2. `publicEdge` defaults to `config.oaePublicEdge` (`packages/api/src/lib/net.ts:24-26`), which defaults to `false` in standard deployments. When `OAE_PUBLIC_EDGE` is false, private IPv4 (RFC 1918), loopback, CGNAT, and ULA addresses are **permitted** by `pinnedCimdFetcher`.
-3. For cross-domain federation discovery, permitting private addresses would allow any token holder or external email sender to point OAE at compose-internal containers, cloud metadata endpoints, or tailnet services.
+3. For cross-domain federation discovery, permitting private addresses would allow any token holder or external email sender to point Legiara Mail at compose-internal containers, cloud metadata endpoints, or tailnet services.
 
 Therefore, federation discovery MUST explicitly enforce a **strict SSRF policy** (`ssrfOptions: { publicEdge: true }`, `packages/api/src/lib/pinned-fetch.ts:74`, `packages/api/src/lib/net.ts:19-22`) **independently of `OAE_PUBLIC_EDGE`**. Under this strict policy, all private IP ranges (RFC 1918), loopback (`127.0.0.0/8`, `::1`), CGNAT (`100.64.0.0/10`), ULA (`fc00::/7`), link-local, AWS IMDS (`169.254.169.254` and `fd00:ec2::/16`), and IPv4-mapped IPv6 ranges are unconditionally blocked (`packages/api/src/lib/net.ts:172-222`, `:262`, `:351`, `:365`, `:374`).
 
@@ -367,7 +368,7 @@ The sender signs these canonical bytes using its Ed25519 private key (RFC 8032:3
 
 ### 5.3 Wire format in mail headers
 
-When an OpenAgentEmail instance sends a federated task message across domain boundaries, it adds the following standard headers to the RFC 5322 MIME message:
+When an Legiara Mail instance sends a federated task message across domain boundaries, it adds the following standard headers to the RFC 5322 MIME message:
 
 ```text
 // Illustrative wire headers — not a reference implementation.
@@ -540,22 +541,22 @@ Mounted under `/v1/federation` and gated by `requireAdmin` (`packages/api/src/ro
 
 The following design decisions are explicitly left open for owner and commander determination (Q-series). Per task instructions, these are enumerated without answers, to be ruled on during RFC review:
 
-- **Q1: Key discovery protocol — DNS TXT vs HTTPS `.well-known`:** Should OpenAgentEmail support DNS TXT records (similar to DKIM / OpenPGP) as an alternative or fallback to HTTPS `.well-known/openagent-federation`? HTTPS provides structured JSON and capability negotiation, but DNS avoids outbound HTTP fetches and SSRF entirely.
+- **Q1: Key discovery protocol — DNS TXT vs HTTPS `.well-known`:** Should Legiara Mail support DNS TXT records (similar to DKIM / OpenPGP) as an alternative or fallback to HTTPS `.well-known/openagent-federation`? HTTPS provides structured JSON and capability negotiation, but DNS avoids outbound HTTP fetches and SSRF entirely.
 - **Q2: Local mailbox mapping for external participants:** When an incoming federated task is addressed to a local identity (`agent@domain-b.org`) from an external identity (`creator@domain-a.com`), should the external identity be registered automatically into a read-only "federated contact" record in `identities.ts`, or should tasks allow arbitrary external email strings as long as the origin domain is trusted?
-- **Q3: Envelope signing granularity — Whole-MIME DKIM alignment vs Custom Header Envelope:** Should federated task signing use standard ARC / DKIM signature headers (RFC 6376, RFC 8617) generated by the MTA, or should OpenAgentEmail maintain its own application-level `X-OA-Federation-Signature` headers independent of the underlying MTA transport?
+- **Q3: Envelope signing granularity — Whole-MIME DKIM alignment vs Custom Header Envelope:** Should federated task signing use standard ARC / DKIM signature headers (RFC 6376, RFC 8617) generated by the MTA, or should Legiara Mail maintain its own application-level `X-OA-Federation-Signature` headers independent of the underlying MTA transport?
 - **Q4: Asymmetric encryption of task bodies:** Ed25519 provides signature authenticity and integrity, but does not provide end-to-end encryption across intermediate mail relays. Should RFC-0002 specify an X25519 key agreement scheme (RFC 8410) in Phase 2 for encrypting sensitive task arguments and results across domains?
 - **Q5: Dynamic allowlist persistence without restarts:** Should dynamically added trusted domains (`POST /v1/federation/trusted-domains`) persist to a local JSONL file (following `notification-log.ts` / `audit.ts`), or should `FEDERATION_TRUSTED_DOMAINS` remain strictly immutable via environment variables to minimize mutable attack surfaces?
 - **Q6: Maximum task expiration lifetime:** In v1, a mandatory global ceiling of $(T_{exp} - T_{msg}) \le \text{FEDERATION\_MAX\_EXPIRY\_SEC}$ (default 7 days) is enforced as a normative MUST alongside monotonic timestamp validation (§5.4). The remaining open question for the owner is whether domain operators should be allowed to negotiate tighter per-domain validity windows via discovery metadata (e.g. 24 hours), or if 7 days should remain the universal immutable ceiling.
 - **Q7: Approval task cross-domain delegation:** Should `createApprovalTask()` (`packages/api/src/lib/tasks-internal.ts:1964`) allow cross-domain reviewers in v1, or should federated approvals be deferred to a follow-up RFC given that approvals can trigger external execution?
-- **Q8: Multi-domain hosting and signature keys:** For OAE deployments configured with multiple domains (`config.extraDomains`, `packages/api/src/lib/config.ts:439`), should each domain have a distinct Ed25519 signing key, or should one primary key sign for all domains managed by the instance?
+- **Q8: Multi-domain hosting and signature keys:** For Legiara Mail deployments configured with multiple domains (`config.extraDomains`, `packages/api/src/lib/config.ts:439`), should each domain have a distinct Ed25519 signing key, or should one primary key sign for all domains managed by the instance?
 - **Q12: Limitations of second-resolution wire timestamps for strict total ordering (秒级 wire 时间戳作严格全序的局限):** In v1, timestamp monotonicity ($T_{msg} > T_{\text{last}}$, §5.4) relies on second-resolution UTC wire timestamps (`000Z`, §5.2). In environments permitting clock skew (`FEDERATION_TIMESTAMP_TOLERANCE_SEC = 300s`) or bursty event sequences where multiple transitions occur within the same second, a causally subsequent task event may arrive carrying $T_{msg} \le T_{\text{last\_state}}$ and be rejected as a false replay or stale transition. Should future iterations introduce a signed monotonic sequence counter, cryptographic nonce, or sub-second tie-breaker into the canonical binding tuple as the authoritative total ordering mechanism, or does wall-clock second precision remain sufficient for asynchronous email delivery? Left for owner determination.
-- **Q13: Keyring configuration for rotation overlap (轮换重叠期的多密钥配置形态):** In §7.1, configuration defines a single `FEDERATION_SIGNING_PRIVATE_KEY` and `FEDERATION_SIGNING_KEY_ID`. However, §4.5 requires retired or revoked signing keys to remain advertised as `retired` or `revoked` for a minimum of 7 days to support verification retries and in-flight mail delivery. A single-key environment variable pair cannot express overlapping multi-key lifecycles. Whether OpenAgentEmail should adopt a JSON-formatted multi-key keyring in environment variables, a dedicated 0600-permission filesystem key directory, or a database-backed keystore is left for owner determination.
-- **Q14: TOFU-over-HTTPS trust establishment and public key fingerprint pinning (TOFU-over-HTTPS 信任建立与公钥指纹钉扎):** Domain trust is established via HTTPS discovery on first contact (Trust On First Use / TOFU). The initial cold-cache fetch constitutes the single window required for an active attacker (via BGP hijacking, rogue Web PKI certificate misissuance, or DNS hijacking) to replace a remote domain's Ed25519 public key. Whether OpenAgentEmail should support cryptographic public key fingerprint pinning (TOFU-PIN) in `FEDERATION_TRUSTED_DOMAINS` (e.g. `domain:sha256-fingerprint`) or require explicit out-of-band initial fingerprint verification before admitting a domain is left for owner determination.
+- **Q13: Keyring configuration for rotation overlap (轮换重叠期的多密钥配置形态):** In §7.1, configuration defines a single `FEDERATION_SIGNING_PRIVATE_KEY` and `FEDERATION_SIGNING_KEY_ID`. However, §4.5 requires retired or revoked signing keys to remain advertised as `retired` or `revoked` for a minimum of 7 days to support verification retries and in-flight mail delivery. A single-key environment variable pair cannot express overlapping multi-key lifecycles. Whether Legiara Mail should adopt a JSON-formatted multi-key keyring in environment variables, a dedicated 0600-permission filesystem key directory, or a database-backed keystore is left for owner determination.
+- **Q14: TOFU-over-HTTPS trust establishment and public key fingerprint pinning (TOFU-over-HTTPS 信任建立与公钥指纹钉扎):** Domain trust is established via HTTPS discovery on first contact (Trust On First Use / TOFU). The initial cold-cache fetch constitutes the single window required for an active attacker (via BGP hijacking, rogue Web PKI certificate misissuance, or DNS hijacking) to replace a remote domain's Ed25519 public key. Whether Legiara Mail should support cryptographic public key fingerprint pinning (TOFU-PIN) in `FEDERATION_TRUSTED_DOMAINS` (e.g. `domain:sha256-fingerprint`) or require explicit out-of-band initial fingerprint verification before admitting a domain is left for owner determination.
 
 ### 8.1 Known integration gaps (已知集成缺口)
 
 以下三项为 **RFC 未定义、需业主定方向的集成层缺口**——v1 实现者不得照本 RFC 对这三处自行发挥：
 
-- **Q9: Outbound federated event local persistence (出站联邦事件的本地持久化):** When an agent initiates or advances a federated task, outbound emails sent via SMTP do not automatically appear in the sender's own IMAP mailbox. This is fundamentally incompatible with OpenAgentEmail's storage model, where task states and message threads are reconstructed by scanning IMAP mailboxes (`packages/api/src/lib/tasks-internal.ts:1235`), and in-memory synthetic task bases survive for only 60 seconds (`packages/api/src/lib/tasks-internal.ts:2043`, `:2065`). How local outbound copies are captured (e.g. SMTP Bcc to self, IMAP append to Sent folder, or independent durable storage) is undefined. This cannot be decided within this document because selecting a persistence strategy alters global mail flow, quota assumptions, and IMAP synchronization semantics across the entire platform.
+- **Q9: Outbound federated event local persistence (出站联邦事件的本地持久化):** When an agent initiates or advances a federated task, outbound emails sent via SMTP do not automatically appear in the sender's own IMAP mailbox. This is fundamentally incompatible with Legiara Mail's storage model, where task states and message threads are reconstructed by scanning IMAP mailboxes (`packages/api/src/lib/tasks-internal.ts:1235`), and in-memory synthetic task bases survive for only 60 seconds (`packages/api/src/lib/tasks-internal.ts:2043`, `:2065`). How local outbound copies are captured (e.g. SMTP Bcc to self, IMAP append to Sent folder, or independent durable storage) is undefined. This cannot be decided within this document because selecting a persistence strategy alters global mail flow, quota assumptions, and IMAP synchronization semantics across the entire platform.
 - **Q10: Federated task creation gate (联邦任务的创建门):** The task creation endpoint `POST /v1/tasks` currently enforces that both participants MUST be known local identities managed by the local instance (`packages/api/src/routes/tasks.ts:168-175`, `known()`, rejecting external domains with HTTP 403 `forbidden: task participants must be known identities`). How an allowlisted remote domain recipient passes this creation gate is undefined. This cannot be decided within this document because relaxing participant gating directly affects multi-tenant isolation, authorization policy, and identity creation boundaries across the REST API.
 - **Q11: Separation of replay defense from storage reconstruction (重放防线与存储重建的分离):** `parseTaskMessage()` is reused repeatedly across offline storage scans, board re-indexing, and startup recovery via `scanDurableTasks()` and `findTaskMessages()` (`packages/api/src/lib/tasks-internal.ts:1235`). If the replay deduplication tuple `(task_id, event_kind, state, timestamp)` is recorded indiscriminately inside `parseTaskMessage()`, re-scanning the same stored message UID on subsequent iterations would classify legitimate historical messages as replays and drop them, causing existing tasks to disappear from the board. How the verification layer cleanly distinguishes initial ingress delivery from storage-layer reconstruction is undefined. This cannot be decided within this document because it requires restructuring the core mailbox processing pipeline and separating transport admission from idempotent event playback.

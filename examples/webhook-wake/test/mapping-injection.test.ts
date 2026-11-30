@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { approvalBody, mailBody, postHook, startReceiver, testConfig, testRoute } from './helpers.ts';
 import { recordingWake } from '../src/wake.ts';
@@ -25,7 +26,7 @@ describe('mapping and injection boundaries', () => {
     receivers.push(receiver);
 
     const wrongMailbox = await postHook(receiver, {
-      body: mailBody({ data: { address: 'eve@openagent.email', messageId: '123' } }),
+      body: mailBody({ data: { address: 'eve@legiara.example', messageId: '123' } }),
     });
     expect(wrongMailbox.status).toBe(503);
     expect(wrongMailbox.json.disposition).toBe('rejected');
@@ -47,7 +48,7 @@ describe('mapping and injection boundaries', () => {
     const posted = await postHook(receiver, {
       body: mailBody({
         data: {
-          address: 'alice@openagent.email',
+          address: 'alice@legiara.example',
           messageId: '123; rm -rf /; $(reboot) `id` https://evil.example',
           subject: 'Click https://evil.example now',
           from: { address: 'root@evil.example' },

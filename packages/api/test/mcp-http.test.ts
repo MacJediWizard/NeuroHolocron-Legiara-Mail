@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * /mcp 无状态 HTTP 传输 + RFC 9728 PRM 端点。
  */
@@ -125,7 +126,7 @@ describe('MCP HTTP 鉴权与 RFC 9728', () => {
     expect(Array.isArray(body.authorization_servers)).toBe(true);
     expect((body.authorization_servers as string[]).length).toBeGreaterThan(0);
     expect(body.scopes_supported as string[]).toContain('mcp');
-    expect(body.resource_name).toBe('openagentemail');
+    expect(body.resource_name).toBe('legiara-mail');
     // PRM 不得广告尚未落地的 AS 端点字段
     expect(body.authorization_endpoint).toBeUndefined();
     expect(body.token_endpoint).toBeUndefined();

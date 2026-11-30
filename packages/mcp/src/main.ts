@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * openagentemail-mcp — stdio 入口（工具实现见 packages/api/src/mcp/）。
  *
@@ -35,7 +36,7 @@ if (!apiKey) {
 
 const client = new OpenAgentEmailClient(apiUrl, apiKey);
 const server = new McpServer({
-  name: "openagentemail",
+  name: "legiara-mail",
   version: pkg.version,
 });
 registerOpenAgentEmailTools(server, client);

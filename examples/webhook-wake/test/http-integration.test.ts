@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { CANARY_TERMINAL, FIXTURE_SECRET, mailBody, pingBody, postHook, startReceiver, testConfig } from './helpers.ts';
 import { recordingWake } from '../src/wake.ts';
@@ -48,7 +49,7 @@ describe('local HTTP integration', () => {
     expect(posted.json.disposition).toBe('submitted');
     expect(bucket).toHaveLength(1);
     expect(bucket[0]?.terminal).toBe(CANARY_TERMINAL);
-    expect(bucket[0]?.text).toContain('alice@openagent.email');
+    expect(bucket[0]?.text).toContain('alice@legiara.example');
     expect(bucket[0]?.text).not.toContain('should-never-reach-argv');
     expect(bucket[0]?.argv.includes('--interrupt')).toBe(false);
   });
@@ -70,7 +71,7 @@ describe('local HTTP integration', () => {
     receivers.push(receiver);
     const nowSec = Math.floor(Date.now() / 1000);
     const withFffd = Buffer.from(
-      '{"id":"evt_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"webhook.ping","payloadVersion":"v1","createdAt":"2026-09-03T12:20:00.000Z","domain":"openagent.email","note":"\uFFFD"}',
+      '{"id":"evt_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"webhook.ping","payloadVersion":"v1","createdAt":"2026-09-03T12:20:00.000Z","domain":"legiara.example","note":"\uFFFD"}',
       'utf8',
     );
     const idx = withFffd.indexOf(Buffer.from([0xef, 0xbf, 0xbd]));
@@ -98,7 +99,7 @@ describe('local HTTP integration', () => {
       type: 'mail.received',
       payloadVersion: 'v1',
       createdAt: '2026-09-03T12:20:00.000Z',
-      domain: 'openagent.email',
+      domain: 'legiara.example',
       data: null,
     });
     const posted = await postHook(receiver, { body });

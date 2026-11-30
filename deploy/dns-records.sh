@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# openagent.email — print the exact DNS records you must create.
+# Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
+# Legiara Mail — print the exact DNS records you must create.
 #
 # Reads .env in the repo root, asks for your server's public IPv4 (or take it
 # as $1), and prints copy-pasteable A / MX / SPF / DKIM / DMARC records.

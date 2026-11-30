@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -142,7 +143,7 @@ describe('independent signature vectors', () => {
     const secret = fixture.vectors[0].displayedSecret;
     const timestampSec = fixture.vectors[0].timestampSec;
     const withReplacement = Buffer.from(
-      '{"id":"evt_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"webhook.ping","payloadVersion":"v1","createdAt":"2026-09-03T12:20:00.000Z","domain":"openagent.email","note":"\uFFFD"}',
+      '{"id":"evt_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","type":"webhook.ping","payloadVersion":"v1","createdAt":"2026-09-03T12:20:00.000Z","domain":"legiara.example","note":"\uFFFD"}',
       'utf8',
     );
     const fffd = Buffer.from([0xef, 0xbf, 0xbd]);

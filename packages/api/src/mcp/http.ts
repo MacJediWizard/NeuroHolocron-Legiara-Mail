@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * 远程无状态 MCP HTTP 传输：POST /mcp + RFC 9728 Protected Resource Metadata。
  *
@@ -55,7 +56,7 @@ import { registerOpenAgentEmailTools } from "./tools.ts";
 export { isPrivateOrLoopbackHost };
 
 /** MCP 服务实现标识（HTTP 面；stdio 包用自己的 package.json version）。 */
-const MCP_SERVER_INFO = { name: "openagentemail", version: "0.5.0" } as const;
+const MCP_SERVER_INFO = { name: "legiara-mail", version: "0.5.0" } as const;
 
 export type McpHttpOptions = {
   /** 工具回呼 REST 的 fetch；默认应注入 app.fetch（进程内）。 */
@@ -114,7 +115,7 @@ export function mcpAuthMetadataOptions(
   return {
     oauthMetadata,
     resourceServerUrl: new URL(resolveResourceUri(requestOrigin, publicBaseUrl)),
-    resourceName: "openagentemail",
+    resourceName: "legiara-mail",
     scopesSupported: ["mcp"],
     dangerouslyAllowInsecureIssuerUrl: allowInsecureIssuerUrl(base),
   };

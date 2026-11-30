@@ -1,9 +1,10 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Your first task handoff
 
 [Back to README](../README.md#quickstart)
 
 This is a **manual, two-identity protocol exercise**. It reviews a small code snippet
-by inspection, changes only OAE task records, and makes no model API calls, repository
+by inspection, changes only Legiara Mail task records, and makes no model API calls, repository
 writes, commits or deployments. It is a runnable recipe, not a claim that a live
 end-to-end run has already been recorded.
 

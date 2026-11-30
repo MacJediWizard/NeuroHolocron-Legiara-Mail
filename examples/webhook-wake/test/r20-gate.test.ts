@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { createServer as createNetServer, type Socket } from 'node:net';
@@ -30,8 +31,8 @@ function fileBase(dir: string): FileConfig {
     routes: {
       canary: {
         subscriptionId: 'whk_4a1b8c2d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
-        domain: 'openagent.email',
-        mailbox: 'alice@openagent.email',
+        domain: 'legiara.example',
+        mailbox: 'alice@legiara.example',
         secretFile: secret,
         terminal: 'term_examplecanary0001',
       },
@@ -159,7 +160,7 @@ describe('R20 unauthenticated /ready is a private-deploy contract', () => {
     expect(readme).toMatch(/Unauthenticated readiness is \*\*intentional\*\*/);
     expect(readme).toMatch(/private-deployment/);
     expect(readme).toMatch(/does not add `\/ready` authentication/);
-    expect(readme).toMatch(/openagentemail\/issues\/177/);
+    expect(readme).toMatch(/#177/);
     expect(server).toMatch(/Unauthenticated \/ready is intentional/);
     expect(server).toMatch(/does not add authentication/);
     expect(server).toMatch(/issue #177/);

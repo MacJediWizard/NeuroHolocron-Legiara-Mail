@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 // Notification routes must keep their ACL and rate-limit logic server-side.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -811,7 +812,7 @@ describe('ntfy publish payload budget', () => {
     const longClick = `https://dash.example/ui/${'x'.repeat(800)}`;
     await svc.publish({
       target: 'user',
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       message: 'm'.repeat(3_500),
       level: 'normal',
       tags: ['email'],
@@ -832,13 +833,13 @@ describe('ntfy publish payload budget', () => {
     // Body sized between with-click and no-click residuals → click dropped, message full.
     const clickUrl = `https://dash.example/ui/${'c'.repeat(400)}`;
     const withClickBudget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
       click: clickUrl,
     });
     const noClickBudget = notifyAvailableMessageBytes({
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       level: 'urgent',
       tags: ['email'],
     });
@@ -851,7 +852,7 @@ describe('ntfy publish payload budget', () => {
 
     await svc.publish({
       target: 'user',
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       message,
       level: 'urgent',
       tags: ['email'],
@@ -887,7 +888,7 @@ describe('ntfy publish payload budget', () => {
     const poison = '\u0001'.repeat(3_500);
     await svc.publish({
       target: 'user',
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       message: poison,
       level: 'urgent',
       tags: ['email'],
@@ -937,7 +938,7 @@ describe('ntfy publish payload budget', () => {
     const poison = '\ud800'.repeat(3_500);
     await svc.publish({
       target: 'user',
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       message: poison,
       level: 'urgent',
       tags: ['email'],
@@ -958,7 +959,7 @@ describe('ntfy publish payload budget', () => {
     await expect(
       svc.publish({
         target: 'user',
-        title: 'openagent.email new mail',
+        title: 'Legiara Mail new mail',
         message: huge,
         level: 'normal',
         tags: ['email'],
@@ -974,7 +975,7 @@ describe('ntfy publish payload budget', () => {
 
     await svc.publish({
       target: 'user',
-      title: 'openagent.email new mail',
+      title: 'Legiara Mail new mail',
       message: huge,
       level: 'normal',
       tags: ['email'],

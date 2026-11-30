@@ -1,3 +1,4 @@
+// Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md.
 /**
  * #198：任务 wait（task_create / task_get wait=true）代际语义钉。
  *
@@ -314,9 +315,10 @@ describe('#198 wait 进行中 uidValidity 变化', () => {
     createdClients.length = 0;
     pollSearchCount = 0;
 
-    await expect(
-      waitForMessage(ADDR, { taskId: TASK_ID, taskStates: ['completed', 'failed'] }, 2),
-    ).resolves.toMatchObject({ taskId: TASK_ID, taskState: 'completed' });
+    // Awaited before expect(): Bun runs `.resolves` in a nested event loop that can stall setImmediate.
+    expect(
+      await waitForMessage(ADDR, { taskId: TASK_ID, taskStates: ['completed', 'failed'] }, 2),
+    ).toMatchObject({ taskId: TASK_ID, taskState: 'completed' });
   });
 
   test('整链：waitForTaskTerminalWith 代际翻转回落后仍返回快照终态、无 invalid_cursor', async () => {

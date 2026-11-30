@@ -1,6 +1,7 @@
+<!-- Modified by MacJediWizard Consulting, Inc. from OpenAgentEmail; see docs/fork.md. -->
 # Webhook-wake receiver
 
-Optional standalone HTTP receiver for OpenAgentEmail outbound webhooks. It
+Optional standalone HTTP receiver for Legiara Mail outbound webhooks. It
 verifies `X-OAE-Signature` on bounded raw bytes, maps a static route to one
 mailbox and one Orca terminal, and may send a **fixed neutral** new-mail
 notice. It does not consume mail, does not interpret subject/body/from/URLs,
@@ -101,7 +102,7 @@ tree.
   sticky-dir / `.dirsync` / mapping truth before the next wake; a stale
   cached `ready: true` would re-introduce the wake-then-503 inversion
   this hardening closes, so this example deliberately does not cache.
-  (Hardening tracked as https://github.com/openagentemail/openagentemail/issues/177.)
+  (Hardening tracked as upstream #177.)
   Caddy/nginx templates proxy `/health` and `/hooks/*` only. Binding a
   non-loopback listen address requires explicit
   `listen.allowNonLoopback: true` at load time (`config_invalid:listen.allowNonLoopback`
@@ -410,7 +411,7 @@ command -v bun
 
 This card does not deploy units or create host symlinks.
 
-Endpoint health does not prove an OAE subscription is enabled. After a real
+Endpoint health does not prove an Legiara Mail subscription is enabled. After a real
 deploy order: confirm the subscription, rotate secrets, and measure test-mail
 to a visible seat notification (target ≤10s). Keep old sentinels up through a
 24h shadow comparison. This README does not publish hostnames, seats, or
